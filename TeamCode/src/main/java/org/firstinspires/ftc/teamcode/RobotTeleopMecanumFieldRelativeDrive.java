@@ -109,48 +109,56 @@ public class RobotTeleopMecanumFieldRelativeDrive extends OpMode {
 
         // If you press the A button, then you reset the Yaw to be zero from the way
         // the robot is currently pointing
-        if (gamepad1.a) {
+        /*if (gamepad1.a) {
             imu.resetYaw();
-        }
+        }*/
+
         // If you press the left bumper, you get a drive from the point of view of the robot
         // (much like driving an RC vehicle)
-        if (gamepad1.left_bumper) {
+        //if (gamepad1.left_bumper) {
             drive(-gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x);
-        } else {
-            driveFieldRelative(-gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x);
-        }
+        //} else {
+        //    driveFieldRelative(-gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x);
+        //}
 
         //add shoot code
-        if (nectarShooterSwag.getPower() == 0 && gamepad2.right_bumper) {
-            nectarShooterSwag.setPower(0.55);
-        }
-        else if (nectarShooterSwag.getPower() > 0 && gamepad2.right_bumper) {
-            nectarShooterSwag.setPower(0);
-        }else if (nectarShooterSwag.getPower() > 0 && gamepad2.dpad_right) {
-            nectarShooterSwag.setPower(0.1);
+
+        double n = 0.55;
+        double p = -0.50;
+
+        if (gamepad2.aWasPressed()) {
+            n *= -1;
         }
 
-        if (pollenShooterSwag.getPower() == 0 && gamepad2.left_bumper) {
-            pollenShooterSwag.setPower(-0.4);
+        if (gamepad2.xWasPressed()) {
+            p *= -1;
         }
-        else if (pollenShooterSwag.getPower() > 0 && gamepad2.left_bumper) {
+
+        if (nectarShooterSwag.getPower() == 0 && gamepad2.right_bumper) {
+            nectarShooterSwag.setPower(n);
+        } else if (nectarShooterSwag.getPower() != 0 && gamepad2.right_bumper) {
+            nectarShooterSwag.setPower(0);
+        }
+
+
+        if (pollenShooterSwag.getPower() == 0 && gamepad2.left_bumper) {
+            pollenShooterSwag.setPower(p);
+        } else if (pollenShooterSwag.getPower() != 0 && gamepad2.left_bumper) {
             pollenShooterSwag.setPower(0);
-        } else if (pollenShooterSwag.getPower() > 0 && gamepad2.dpad_left) {
-            pollenShooterSwag.setPower(-0.1);
         }
 
         if (intakebob.getPower() == 0 && gamepad2.b) {
             intakebob.setPower(-0.70);
-        }
-        else if (intakebob.getPower() < 0 && gamepad2.b) {
+        } else if (intakebob.getPower() < 0 && gamepad2.b) {
             intakebob.setPower(0);
         }
 
-        if (windowWasher.getPower() == 0 && gamepad2.a) {
-            intakebob.setPower(-0.5);
-        }
-        else if (intakebob.getPower() < 0 && gamepad2.a) {
-            intakebob.setPower(0);
+        if (gamepad2.left_stick_x > 0) {
+            windowWasher.setPower(-0.5);
+        } else if (gamepad2.left_stick_x < 0) {
+            windowWasher.setPower(0.5);
+        } else {
+            windowWasher.setPower(0);
         }
 
 
@@ -207,29 +215,3 @@ public class RobotTeleopMecanumFieldRelativeDrive extends OpMode {
     }
 
 }
-
-//  if (gamepad2.left_bumper) {
-//            drive(-gamepad2.left_stick_y, gamepad2.left_stick_x, gamepad2.right_stick_x);
-//        } else {
-//            driveFieldRelative(-gamepad2.left_stick_y, gamepad2.left_stick_x, gamepad2.right_stick_x);
-//        }
-//        if (gamepad2.right_bumper) {
-//            drive(-gamepad2.left_stick_y, gamepad2.left_stick_x, gamepad2.right_stick_x);
-//        } else {
-//            driveFieldRelative(-gamepad2.left_stick_y, gamepad2.left_stick_x, gamepad2.right_stick_x);
-//        }
-//        if (gamepad2.y) {
-//            drive(-gamepad2.left_stick_y, gamepad2.left_stick_x, gamepad2.right_stick_x);
-//        } else {
-//            driveFieldRelative(-gamepad2.left_stick_y, gamepad2.left_stick_x, gamepad2.right_stick_x);
-//        }
-//        if (gamepad2.b) {
-//            drive(-gamepad2.left_stick_y, gamepad2.left_stick_x, gamepad2.right_stick_x);
-//        } else {
-//            driveFieldRelative(-gamepad2.left_stick_y, gamepad2.left_stick_x, gamepad2.right_stick_x);
-//        }
-//        if (gamepad2.a) {
-//            drive(-gamepad2.left_stick_y, gamepad2.left_stick_x, gamepad2.right_stick_x);
-//        } else {
-//            driveFieldRelative(-gamepad2.left_stick_y, gamepad2.left_stick_x, gamepad2.right_stick_x);
-//        }

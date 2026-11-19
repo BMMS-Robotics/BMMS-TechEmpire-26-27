@@ -16,9 +16,10 @@ public class Robot {
   DcMotor rightFrontMotor;
   DcMotor leftBackMotor;
   DcMotor rightBackMotor;
-  DcMotor intake;
+  DcMotor intakebob;
   DcMotor pollenShooterSwag;
   DcMotor nectarShooterSwag;
+  DcMotor windowWasher;
 
   LinearOpMode opMode;
 
@@ -41,7 +42,7 @@ public class Robot {
     rightFrontMotor = hardwareMap.get(DcMotor.class, "frontRightMotor");
     leftBackMotor = hardwareMap.get(DcMotor.class, "backLeftMotor");
     rightBackMotor = hardwareMap.get(DcMotor.class, "backRightMotor");
-    intake = hardwareMap.get(DcMotor.class, "intake");
+    intakebob = hardwareMap.get(DcMotor.class, "intake");
 
     // To drive forward, most robots need the motor on one side to be reversed, because the axles point in opposite directions.
     // When run, this OpMode should start both motors driving forward. So adjust these two lines based on your first test drive.
@@ -220,7 +221,19 @@ public class Robot {
 
   }
   public void startWindowWasher() {
-    //bruh
+   windowWasher.setPower(0.5);
+  }
+
+  public void stopWindowWasher() {
+    windowWasher.setPower(0);
+  }
+
+  public void startIntake() {
+      intakebob.setPower(1);
+  }
+  public void stopIntake() {
+    intakebob.setPower(0);
+
   }
 }
 

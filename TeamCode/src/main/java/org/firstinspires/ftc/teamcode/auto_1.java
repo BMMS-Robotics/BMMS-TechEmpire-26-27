@@ -45,10 +45,17 @@ public class auto_1 extends LinearOpMode {
     // Wait for the game to start (driver presses START)
     waitForStart();
 
-    robot.runDriveInstructions(0.5, 18, 18, 5);
+    robot.runDriveInstructions(0.5, 24, 24, 5);
     robot.startShooters();
+    sleep(3000);
+    robot.startWindowWasher();
+    robot.startIntake();
+    sleep(8500);
+    robot.stopShooters();
+    robot.stopWindowWasher();
     robot.runDriveInstructions(0.5, 6, -6, 5);
-    robot.runDriveInstructions(0.5, 18, 18, 5);
+    robot.runDriveInstructions(0.5, 24, 24, 5);
+    robot.stopIntake();
     robot.stopMotors();
 
     sleep(1000);  // pause to display final telemetry message.
