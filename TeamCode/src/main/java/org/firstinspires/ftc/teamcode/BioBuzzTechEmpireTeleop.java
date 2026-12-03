@@ -108,7 +108,7 @@ public class BioBuzzTechEmpireTeleop extends OpMode {
         backRightDrive = hardwareMap.get(DcMotor.class, "back_right_drive");
         nectarShooterSwag = hardwareMap.get(DcMotorEx.class, "nectar_shooter_swag");
         pollenShooterSwag = hardwareMap.get(DcMotorEx.class, "pollen_shooter_swag");
-        intakeBob = hardwareMap.get(DcMotor.class,"intake_bob");
+        intakeBob = hardwareMap.get(DcMotor.class,"intakebob");
         windowWasher = hardwareMap.get(DcMotor.class, "window_washer");
 
         /*
@@ -193,7 +193,7 @@ public class BioBuzzTechEmpireTeleop extends OpMode {
          * turning motor spin into diagonal ground forces that combine or cancel out depending on wheel
          * direction.
          */
-        mecanumDrive(-gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x);
+        mecanumDrive(-gamepad1.left_stick_x, gamepad1.left_stick_y, gamepad1.right_stick_y);
 
         /*
          * Set the intakeBob power variable to equal the right trigger, minus the left trigger.
@@ -207,7 +207,7 @@ public class BioBuzzTechEmpireTeleop extends OpMode {
          * allow us to avoid setting the same motors/servos power more than once per loop. That can
          * create erratic behavior.
          */
-        intakePower = gamepad1.right_trigger - gamepad1.left_trigger;
+        intakePower = gamepad2.right_trigger - gamepad2.left_trigger;
 
         /*
          * The pollenLaunch() function handles setting motor velocity, and running the window
@@ -303,7 +303,7 @@ public class BioBuzzTechEmpireTeleop extends OpMode {
          * holding down the right gamepad. If they are, then we want to start spinning up the launcher.
          * Otherwise, we start spinning the launcher down.
          */
-        if (gamepad1.right_bumper) {
+        if (gamepad2.right_bumper) {
             pollenShooterSwag.setVelocity(POLLEN_LAUNCHER_TARGET_VELOCITY);
         } else {
             pollenShooterSwag.setVelocity(0);
@@ -316,7 +316,7 @@ public class BioBuzzTechEmpireTeleop extends OpMode {
          * add some power to the intake power. This can sometimes help dislodge stuck elements from
          * inside the hopper.
          */
-        if (gamepad1.right_bumper && pollenShooterSwag.getVelocity() > POLLEN_LAUNCHER_MIN_VELOCITY) {
+        if (gamepad2.right_bumper && pollenShooterSwag.getVelocity() > POLLEN_LAUNCHER_MIN_VELOCITY) {
             windowWasher.setPower(1);
             intakePower += 0.5;
         } else {
@@ -332,7 +332,7 @@ public class BioBuzzTechEmpireTeleop extends OpMode {
          * holding down the left gamepad. If they are, then we want to start spinning up the launcher.
          * Otherwise, we start spinning the launcher down.
          */
-        if (gamepad1.left_bumper) {
+        if (gamepad2.left_bumper) {
             nectarShooterSwag.setVelocity(NECTAR_LAUNCHER_TARGET_VELOCITY);
         } else {
             nectarShooterSwag.setVelocity(0);
@@ -345,7 +345,7 @@ public class BioBuzzTechEmpireTeleop extends OpMode {
          * add some power to the intake power. This can sometimes help dislodge stuck elements from
          * inside the hopper.
          */
-        if (gamepad1.left_bumper && nectarShooterSwag.getVelocity() > NECTAR_LAUNCHER_MIN_VELOCITY) {
+        if (gamepad2.left_bumper && nectarShooterSwag.getVelocity() > NECTAR_LAUNCHER_MIN_VELOCITY) {
             windowWasher.setPower(1);
             intakePower += 0.5;
         } else {
