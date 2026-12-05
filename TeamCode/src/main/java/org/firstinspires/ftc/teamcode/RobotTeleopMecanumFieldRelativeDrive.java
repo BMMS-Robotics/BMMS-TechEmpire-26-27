@@ -34,6 +34,7 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.IMU;
+import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 
@@ -62,6 +63,7 @@ public class RobotTeleopMecanumFieldRelativeDrive extends OpMode {
     DcMotor pollenShooterSwag;
     DcMotor intakebob;
     DcMotor windowWasher;
+    Servo pollenGate;
     // This declares the IMU needed to get the current direction the robot is facing
     IMU imu;
 
@@ -75,6 +77,7 @@ public class RobotTeleopMecanumFieldRelativeDrive extends OpMode {
         pollenShooterSwag = hardwareMap.get(DcMotor.class, "pollen_shooter_swag");
         intakebob = hardwareMap.get(DcMotor.class, "intakebob");
         windowWasher = hardwareMap.get(DcMotor.class, "window_washer");
+        pollenGate = hardwareMap.get(Servo.class, "pollen_gate");
 
         // We set the left motors in reverse which is needed for drive trains where the left
         // motors are opposite to the right ones.
@@ -98,6 +101,8 @@ public class RobotTeleopMecanumFieldRelativeDrive extends OpMode {
         RevHubOrientationOnRobot orientationOnRobot = new
                 RevHubOrientationOnRobot(logoDirection, usbDirection);
         imu.initialize(new IMU.Parameters(orientationOnRobot));
+        telemetry.addData("Position", pollenGate.getPosition());
+
     }
 
     @Override
