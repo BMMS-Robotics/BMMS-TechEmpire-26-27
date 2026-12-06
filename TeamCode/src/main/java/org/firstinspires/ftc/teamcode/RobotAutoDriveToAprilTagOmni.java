@@ -246,23 +246,12 @@ public class RobotAutoDriveToAprilTagOmni extends LinearOpMode
         }
         */
             if(gamepad2.a){
-                pollenGate.setPosition(0.05);
-                telemetry.addData("Position", "Closed (0.05)");
+                pollenGate.setPosition(0.6);
+                telemetry.addData("Position", " Open (0.6)");
                 telemetry.update();
             } else if (gamepad2.y) {
-                pollenGate.setPosition(0.6);
-                telemetry.addData("Position", "Open (0.6)");
-                telemetry.update();
-            }
-            if(gamepad2.b) {
-                servoPosition += 0.25;
-                pollenGate.setPosition(servoPosition);
-                telemetry.addData("Position", servoPosition);
-                telemetry.update();
-            } else if (gamepad2.x) {
-                servoPosition -= 0.25;
-                pollenGate.setPosition(servoPosition);
-                telemetry.addData("Position", servoPosition);
+                pollenGate.setPosition(0.0);
+                telemetry.addData("Position", "Closed (0.0)");
                 telemetry.update();
             }
 /*
