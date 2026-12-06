@@ -33,6 +33,7 @@ import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.Range;
 import org.firstinspires.ftc.robotcore.external.hardware.camera.BuiltinCameraDirection;
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
@@ -97,13 +98,13 @@ import java.util.concurrent.TimeUnit;
 public class RobotAutoDriveToAprilTagOmni extends LinearOpMode
 {
     // Adjust these numbers to suit your robot.
-    final double DESIRED_DISTANCE = 30.0; //  this is how close the camera should get to the target (inches)
 
     //  Set the GAIN constants to control the relationship between the measured position error, and how much power is
     //  applied to the drive motors to correct the error.
     //  Drive = Error * Gain    Make these values smaller for smoother control, or larger for a more aggressive response.
     final double SPEED_GAIN  =  0.02  ;   //  Forward Speed Control "Gain". e.g. Ramp up to 50% power at a 25 inch error.   (0.50 / 25.0)
-    final double STRAFE_GAIN =  0.015 ;   //  Strafe Speed Control "Gain".  e.g. Ramp up to 37% power at a 25 degree Yaw error.   (0.375 / 25.0)
+    final double DESIRED_DISTANCE = 30.0; //  this is how close the camera should get to the target (inches)
+double STRAFE_GAIN =  0.015 ;   //  Strafe Speed Control "Gain".  e.g. Ramp up to 37% power at a 25 degree Yaw error.   (0.375 / 25.0)
     final double TURN_GAIN   =  0.01  ;   //  Turn Control "Gain".  e.g. Ramp up to 25% power at a 25 degree error. (0.25 / 25.0)
 
     final double MAX_AUTO_SPEED = 0.5;    //  Clip the approach speed to this max value (adjust for your robot)
@@ -114,7 +115,11 @@ public class RobotAutoDriveToAprilTagOmni extends LinearOpMode
     private DcMotor frontRightDrive = null; //  Used to control the right front drive wheel
     private DcMotor backLeftDrive = null;   //  Used to control the left back drive wheel
     private DcMotor backRightDrive = null;  //  Used to control the right back drive wheel
-
+    DcMotor nectarShooterSwag;
+    DcMotor pollenShooterSwag;
+    DcMotor intakebob;
+    DcMotor windowWasher;
+    Servo pollenGate;
     private final boolean USE_WEBCAM = true;  // Set true to use a webcam, or false for a phone camera
     private final int DESIRED_TAG_ID = -1;    // The tag you want to approach, or set to -1 for ANY tag.
     private final String DESIRED_CLUSTER_NAME = null; // The cluster name you want to approach, or set null for ANY cluster.
@@ -153,6 +158,11 @@ public class RobotAutoDriveToAprilTagOmni extends LinearOpMode
         backLeftDrive.setDirection(DcMotor.Direction.REVERSE);
         frontRightDrive.setDirection(DcMotor.Direction.FORWARD);
         backRightDrive.setDirection(DcMotor.Direction.FORWARD);
+        nectarShooterSwag = hardwareMap.get(DcMotor.class, "nectar_shooter_swag");
+        pollenShooterSwag = hardwareMap.get(DcMotor.class, "pollen_shooter_swag");
+        intakebob = hardwareMap.get(DcMotor.class, "intakebob");
+        windowWasher = hardwareMap.get(DcMotor.class, "window_washer");
+        pollenGate = hardwareMap.get(Servo.class, "pollen_gate");
 
         if (USE_WEBCAM)
             setManualExposure(6, 250);  // Use low exposure time to reduce motion blur
@@ -208,6 +218,82 @@ public class RobotAutoDriveToAprilTagOmni extends LinearOpMode
                         break;  // don't look any further.
                     }
                 }
+            }
+            double n = 0.55;
+            double p = -0.50;
+            telemetry.addData("Position",pollenGate.getPosition());
+        /*
+        if(gamepad2.b){
+            pollenGate.setPosition(0.5);
+        telemetry.addData("Position", "Center (0.5)");
+        telemetry.update();
+        } else if (gamepad2.y){
+            pollenGate.setPosition(0.25);
+            telemetry.addData("Position", "Open (1.0)");
+            telemetry.update();
+        } else if(gamepad2.a){
+            pollenGate.setPosition(0.0);
+            telemetry.addData("Position", "Closed (0.0)");
+            telemetry.update();
+        }
+        */
+
+            if(gamepad2.a){
+                pollenGate.setPosition(0.05);
+                telemetry.addData("Position", "Closed (0.05)");
+                telemetry.update();
+            } else if (gamepad2.y) {
+                pollenGate.setPosition(0.6);
+                telemetry.addData("Position", "Open (0.6)");
+                telemetry.update();
+            }
+/*
+        if (gamepad2.aWasPressed()) {
+            n *= -1;
+        }
+
+        if (gamepad2.xWasPressed()) {
+            p *= -1;
+        }
+*/
+            if (nectarShooterSwag.getPower() == 0 && gamepad2.right_bumper) {
+                nectarShooterSwag.setPower(n);
+            } else if (nectarShooterSwag.getPower() != 0 && gamepad2.right_bumper) {
+                nectarShooterSwag.setPower(0);
+            }
+
+
+            if (pollenShooterSwag.getPower() == 0 && gamepad2.left_bumper) {
+                pollenShooterSwag.setPower(p);
+            } else if (pollenShooterSwag.getPower() != 0 && gamepad2.left_bumper) {
+                pollenShooterSwag.setPower(0);
+            }
+
+            if (intakebob.getPower() == 0 && gamepad2.dpad_left) {
+                intakebob.setPower(-0.70);
+            } else if (intakebob.getPower() == 0 && gamepad2.dpad_right) {
+                intakebob.setPower(0.70);
+            } else {
+                intakebob.setPower(0);
+            }
+
+            if (gamepad2.dpad_down) {
+                windowWasher.setPower(-0.5);
+            } else if (gamepad2.dpad_up) {
+                windowWasher.setPower(0.5);
+            } else {
+                windowWasher.setPower(0);
+            }
+
+            if (gamepad2.left_trigger_pressed)  {
+                intakebob.setPower(-0.7);
+                windowWasher.setPower(-0.5);
+            } else if (gamepad2.right_trigger_pressed) {
+                intakebob.setPower(0.7);
+                windowWasher.setPower(0.5);
+            } else {
+                intakebob.setPower(0);
+                windowWasher.setPower(0);
             }
 
             // Tell the driver what we see, and what to do.
