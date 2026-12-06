@@ -138,6 +138,7 @@ public class RobotAutoDriveToAprilTagOmni extends LinearOpMode
     int targetRPM = 3000;
     int targetTPS = ( targetRPM * 28) / 60;
 
+    double servoPosition = 0.0;
     @Override public void runOpMode()
     {
         double  drive           = 0;        // Desired forward power/speed (-1 to +1)
@@ -168,6 +169,7 @@ public class RobotAutoDriveToAprilTagOmni extends LinearOpMode
         windowWasher = hardwareMap.get(DcMotor.class, "window_washer");
         pollenGate = hardwareMap.get(Servo.class, "pollen_gate");
 
+        pollenGate.setPosition(0.0);
         PIDFCoefficients pidf = new PIDFCoefficients(1.3, 0, 0, 13.0);
         pollenShooterSwag.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,pidf);
         if (USE_WEBCAM)
@@ -243,7 +245,6 @@ public class RobotAutoDriveToAprilTagOmni extends LinearOpMode
             telemetry.update();
         }
         */
-
             if(gamepad2.a){
                 pollenGate.setPosition(0.05);
                 telemetry.addData("Position", "Closed (0.05)");
@@ -251,6 +252,17 @@ public class RobotAutoDriveToAprilTagOmni extends LinearOpMode
             } else if (gamepad2.y) {
                 pollenGate.setPosition(0.6);
                 telemetry.addData("Position", "Open (0.6)");
+                telemetry.update();
+            }
+            if(gamepad2.b) {
+                servoPosition += 0.25;
+                pollenGate.setPosition(servoPosition);
+                telemetry.addData("Position", servoPosition);
+                telemetry.update();
+            } else if (gamepad2.x) {
+                servoPosition -= 0.25;
+                pollenGate.setPosition(servoPosition);
+                telemetry.addData("Position", servoPosition);
                 telemetry.update();
             }
 /*
