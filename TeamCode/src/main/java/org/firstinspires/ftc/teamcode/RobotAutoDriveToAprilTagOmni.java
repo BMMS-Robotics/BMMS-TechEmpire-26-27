@@ -33,6 +33,8 @@ import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.Range;
 import org.firstinspires.ftc.robotcore.external.hardware.camera.BuiltinCameraDirection;
@@ -94,7 +96,7 @@ import java.util.concurrent.TimeUnit;
  */
 
 @TeleOp(name="Omni Drive To AprilTag", group = "Concept")
-@Disabled
+//@Disabled
 public class RobotAutoDriveToAprilTagOmni extends LinearOpMode
 {
     // Adjust these numbers to suit your robot.
@@ -104,7 +106,7 @@ public class RobotAutoDriveToAprilTagOmni extends LinearOpMode
     //  Drive = Error * Gain    Make these values smaller for smoother control, or larger for a more aggressive response.
     final double SPEED_GAIN  =  0.02  ;   //  Forward Speed Control "Gain". e.g. Ramp up to 50% power at a 25 inch error.   (0.50 / 25.0)
     final double DESIRED_DISTANCE = 30.0; //  this is how close the camera should get to the target (inches)
-double STRAFE_GAIN =  0.015 ;   //  Strafe Speed Control "Gain".  e.g. Ramp up to 37% power at a 25 degree Yaw error.   (0.375 / 25.0)
+    double STRAFE_GAIN =  0.015 ;   //  Strafe Speed Control "Gain".  e.g. Ramp up to 37% power at a 25 degree Yaw error.   (0.375 / 25.0)
     final double TURN_GAIN   =  0.01  ;   //  Turn Control "Gain".  e.g. Ramp up to 25% power at a 25 degree error. (0.25 / 25.0)
 
     final double MAX_AUTO_SPEED = 0.5;    //  Clip the approach speed to this max value (adjust for your robot)
@@ -116,7 +118,7 @@ double STRAFE_GAIN =  0.015 ;   //  Strafe Speed Control "Gain".  e.g. Ramp up t
     private DcMotor backLeftDrive = null;   //  Used to control the left back drive wheel
     private DcMotor backRightDrive = null;  //  Used to control the right back drive wheel
     DcMotor nectarShooterSwag;
-    DcMotor pollenShooterSwag;
+    DcMotorEx pollenShooterSwag;
     DcMotor intakebob;
     DcMotor windowWasher;
     Servo pollenGate;
@@ -133,6 +135,8 @@ double STRAFE_GAIN =  0.015 ;   //  Strafe Speed Control "Gain".  e.g. Ramp up t
     private double targetRange   = 0;
     private double targetBearing = 0;
     private double targetYaw     = 0;
+    int targetRPM = 3000;
+    int targetTPS = ( targetRPM * 28) / 60;
 
     @Override public void runOpMode()
     {
@@ -159,11 +163,13 @@ double STRAFE_GAIN =  0.015 ;   //  Strafe Speed Control "Gain".  e.g. Ramp up t
         frontRightDrive.setDirection(DcMotor.Direction.FORWARD);
         backRightDrive.setDirection(DcMotor.Direction.FORWARD);
         nectarShooterSwag = hardwareMap.get(DcMotor.class, "nectar_shooter_swag");
-        pollenShooterSwag = hardwareMap.get(DcMotor.class, "pollen_shooter_swag");
+        pollenShooterSwag = (DcMotorEx)hardwareMap.get(DcMotor.class, "pollen_shooter_swag");
         intakebob = hardwareMap.get(DcMotor.class, "intakebob");
         windowWasher = hardwareMap.get(DcMotor.class, "window_washer");
         pollenGate = hardwareMap.get(Servo.class, "pollen_gate");
 
+        PIDFCoefficients pidf = new PIDFCoefficients(1.3, 0, 0, 13.0);
+        pollenShooterSwag.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,pidf);
         if (USE_WEBCAM)
             setManualExposure(6, 250);  // Use low exposure time to reduce motion blur
 
