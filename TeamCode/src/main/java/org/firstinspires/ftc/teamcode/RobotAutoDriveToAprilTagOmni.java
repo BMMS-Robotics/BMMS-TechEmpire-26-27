@@ -95,21 +95,20 @@ import java.util.concurrent.TimeUnit;
 
 @TeleOp(name="Omni Drive To AprilTag", group = "Concept")
 @Disabled
-public class RobotAutoDriveToAprilTagOmni extends LinearOpMode
-{
+public class RobotAutoDriveToAprilTagOmni extends LinearOpMode {
     // Adjust these numbers to suit your robot.
 
     //  Set the GAIN constants to control the relationship between the measured position error, and how much power is
     //  applied to the drive motors to correct the error.
     //  Drive = Error * Gain    Make these values smaller for smoother control, or larger for a more aggressive response.
-    final double SPEED_GAIN  =  0.02  ;   //  Forward Speed Control "Gain". e.g. Ramp up to 50% power at a 25 inch error.   (0.50 / 25.0)
+    final double SPEED_GAIN = 0.02;   //  Forward Speed Control "Gain". e.g. Ramp up to 50% power at a 25 inch error.   (0.50 / 25.0)
     final double DESIRED_DISTANCE = 30.0; //  this is how close the camera should get to the target (inches)
-double STRAFE_GAIN =  0.015 ;   //  Strafe Speed Control "Gain".  e.g. Ramp up to 37% power at a 25 degree Yaw error.   (0.375 / 25.0)
-    final double TURN_GAIN   =  0.01  ;   //  Turn Control "Gain".  e.g. Ramp up to 25% power at a 25 degree error. (0.25 / 25.0)
+    double STRAFE_GAIN = 0.015;   //  Strafe Speed Control "Gain".  e.g. Ramp up to 37% power at a 25 degree Yaw error.   (0.375 / 25.0)
+    final double TURN_GAIN = 0.01;   //  Turn Control "Gain".  e.g. Ramp up to 25% power at a 25 degree error. (0.25 / 25.0)
 
     final double MAX_AUTO_SPEED = 0.5;    //  Clip the approach speed to this max value (adjust for your robot)
-    final double MAX_AUTO_STRAFE= 0.5;    //  Clip the strafing speed to this max value (adjust for your robot)
-    final double MAX_AUTO_TURN  = 0.3;    //  Clip the turn speed to this max value (adjust for your robot)
+    final double MAX_AUTO_STRAFE = 0.5;    //  Clip the strafing speed to this max value (adjust for your robot)
+    final double MAX_AUTO_TURN = 0.3;    //  Clip the turn speed to this max value (adjust for your robot)
 
     private DcMotor frontLeftDrive = null;  //  Used to control the left front drive wheel
     private DcMotor frontRightDrive = null; //  Used to control the right front drive wheel
@@ -127,18 +126,18 @@ double STRAFE_GAIN =  0.015 ;   //  Strafe Speed Control "Gain".  e.g. Ramp up t
     private VisionPortal visionPortal;               // Used to manage the video source.
     private AprilTagProcessor aprilTag;              // Used for managing the AprilTag detection process.
 
-    private boolean targetFound  = false;    // Set to true when an AprilTag/Cluster target is detected
-    private String targetName    = "none";
-    private int    targetID      = 0;
-    private double targetRange   = 0;
+    private boolean targetFound = false;    // Set to true when an AprilTag/Cluster target is detected
+    private String targetName = "none";
+    private int targetID = 0;
+    private double targetRange = 0;
     private double targetBearing = 0;
-    private double targetYaw     = 0;
+    private double targetYaw = 0;
 
-    @Override public void runOpMode()
-    {
-        double  drive           = 0;        // Desired forward power/speed (-1 to +1)
-        double  strafe          = 0;        // Desired strafe power/speed (-1 to +1)
-        double  turn            = 0;        // Desired turning power/speed (-1 to +1)
+    @Override
+    public void runOpMode() {
+        double drive = 0;        // Desired forward power/speed (-1 to +1)
+        double strafe = 0;        // Desired strafe power/speed (-1 to +1)
+        double turn = 0;        // Desired turning power/speed (-1 to +1)
 
         // Initialize the Apriltag Detection process
         initAprilTag();
@@ -173,8 +172,7 @@ double STRAFE_GAIN =  0.015 ;   //  Strafe Speed Control "Gain".  e.g. Ramp up t
         telemetry.update();
         waitForStart();
 
-        while (opModeIsActive())
-        {
+        while (opModeIsActive()) {
             targetFound = false;
 
             // Step through the list of detected tags and look for a matching tag
@@ -189,11 +187,11 @@ double STRAFE_GAIN =  0.015 ;   //  Strafe Speed Control "Gain".  e.g. Ramp up t
                         //  Check to see if we want to track towards this tag.
                         if ((DESIRED_TAG_ID < 0) || (singleDetection.id == DESIRED_TAG_ID)) {
                             // Yes, we want to use this tag.
-                            targetName    = singleDetection.metadata.name;
-                            targetID      = singleDetection.id;
-                            targetRange   = singleDetection.ftcPose.range;
+                            targetName = singleDetection.metadata.name;
+                            targetID = singleDetection.id;
+                            targetRange = singleDetection.ftcPose.range;
                             targetBearing = singleDetection.ftcPose.bearing;
-                            targetYaw     = singleDetection.ftcPose.yaw;
+                            targetYaw = singleDetection.ftcPose.yaw;
                             targetFound = true;
                             break;  // don't look any further.
                         } else {
@@ -207,13 +205,13 @@ double STRAFE_GAIN =  0.015 ;   //  Strafe Speed Control "Gain".  e.g. Ramp up t
                 } else {
                     AprilTagClusterDetection clusterDet = (AprilTagClusterDetection) detection;
 
-                    if (DESIRED_CLUSTER_NAME == null || clusterDet.metadata.shortName.equals(DESIRED_CLUSTER_NAME) ) {
+                    if (DESIRED_CLUSTER_NAME == null || clusterDet.metadata.shortName.equals(DESIRED_CLUSTER_NAME)) {
                         // Yes, we want to use this tag.
-                        targetName    = clusterDet.metadata.shortName;
-                        targetID      = -1;
-                        targetRange   = clusterDet.ftcPose.range;
+                        targetName = clusterDet.metadata.shortName;
+                        targetID = -1;
+                        targetRange = clusterDet.ftcPose.range;
                         targetBearing = clusterDet.ftcPose.bearing;
-                        targetYaw     = clusterDet.ftcPose.yaw;
+                        targetYaw = clusterDet.ftcPose.yaw;
                         targetFound = true;
                         break;  // don't look any further.
                     }
@@ -221,7 +219,7 @@ double STRAFE_GAIN =  0.015 ;   //  Strafe Speed Control "Gain".  e.g. Ramp up t
             }
             double n = 0.55;
             double p = -0.50;
-            telemetry.addData("Position",pollenGate.getPosition());
+            telemetry.addData("Position", pollenGate.getPosition());
         /*
         if(gamepad2.b){
             pollenGate.setPosition(0.5);
@@ -238,7 +236,7 @@ double STRAFE_GAIN =  0.015 ;   //  Strafe Speed Control "Gain".  e.g. Ramp up t
         }
         */
 
-            if(gamepad2.a){
+            if (gamepad2.a) {
                 pollenGate.setPosition(0.05);
                 telemetry.addData("Position", "Closed (0.05)");
                 telemetry.update();
@@ -285,7 +283,7 @@ double STRAFE_GAIN =  0.015 ;   //  Strafe Speed Control "Gain".  e.g. Ramp up t
                 windowWasher.setPower(0);
             }
 
-            if (gamepad2.left_trigger_pressed)  {
+            if (gamepad2.left_trigger_pressed) {
                 intakebob.setPower(-0.7);
                 windowWasher.setPower(-0.5);
             } else if (gamepad2.right_trigger_pressed) {
@@ -298,35 +296,35 @@ double STRAFE_GAIN =  0.015 ;   //  Strafe Speed Control "Gain".  e.g. Ramp up t
 
             // Tell the driver what we see, and what to do.
             if (targetFound) {
-                telemetry.addData("\n>","HOLD Left-Bumper to Drive to Target\n");
+                telemetry.addData("\n>", "HOLD Left-Bumper to Drive to Target\n");
                 telemetry.addData("Found", "ID %d (%s)", targetID, targetName);
-                telemetry.addData("Range",  "%5.1f inches", targetRange);
-                telemetry.addData("Bearing","%3.0f degrees", targetBearing);
-                telemetry.addData("Yaw","%3.0f degrees", targetYaw);
+                telemetry.addData("Range", "%5.1f inches", targetRange);
+                telemetry.addData("Bearing", "%3.0f degrees", targetBearing);
+                telemetry.addData("Yaw", "%3.0f degrees", targetYaw);
             } else {
-                telemetry.addData("\n>","Drive using joysticks to find valid target\n");
+                telemetry.addData("\n>", "Drive using joysticks to find valid target\n");
             }
 
             // If Left Bumper is being pressed, AND we have found the desired target, Drive to target Automatically .
             if (gamepad1.left_bumper && targetFound) {
 
                 // Determine heading, range and Yaw (tag image rotation) error so we can use them to control the robot automatically.
-                double  rangeError      = targetRange - DESIRED_DISTANCE;
-                double  headingError    = targetBearing;
-                double  yawError        = targetYaw;
+                double rangeError = targetRange - DESIRED_DISTANCE;
+                double headingError = targetBearing;
+                double yawError = targetYaw;
 
                 // Use the speed and turn "gains" to calculate how we want the robot to move.
-                drive  = Range.clip(rangeError * SPEED_GAIN, -MAX_AUTO_SPEED, MAX_AUTO_SPEED);
-                turn   = Range.clip(headingError * TURN_GAIN, -MAX_AUTO_TURN, MAX_AUTO_TURN) ;
+                drive = Range.clip(rangeError * SPEED_GAIN, -MAX_AUTO_SPEED, MAX_AUTO_SPEED);
+                turn = Range.clip(headingError * TURN_GAIN, -MAX_AUTO_TURN, MAX_AUTO_TURN);
                 strafe = Range.clip(-yawError * STRAFE_GAIN, -MAX_AUTO_STRAFE, MAX_AUTO_STRAFE);
 
-                telemetry.addData("Auto","Drive %5.2f, Strafe %5.2f, Turn %5.2f ", drive, strafe, turn);
+                telemetry.addData("Auto", "Drive %5.2f, Strafe %5.2f, Turn %5.2f ", drive, strafe, turn);
             } else {
                 // drive using manual POV Joystick mode.  Slow things down to make the robot more controlable.
-                drive  = -gamepad1.left_stick_y  / 2.0;  // Reduce drive rate to 50%.
-                strafe = -gamepad1.left_stick_x  / 2.0;  // Reduce strafe rate to 50%.
-                turn   = -gamepad1.right_stick_x / 3.0;  // Reduce turn rate to 33%.
-                telemetry.addData("Manual","Drive %5.2f, Strafe %5.2f, Turn %5.2f ", drive, strafe, turn);
+                drive = -gamepad1.left_stick_y / 2.0;  // Reduce drive rate to 50%.
+                strafe = -gamepad1.left_stick_x / 2.0;  // Reduce strafe rate to 50%.
+                turn = -gamepad1.right_stick_x / 3.0;  // Reduce turn rate to 33%.
+                telemetry.addData("Manual", "Drive %5.2f, Strafe %5.2f, Turn %5.2f ", drive, strafe, turn);
             }
             telemetry.update();
 
@@ -344,10 +342,10 @@ double STRAFE_GAIN =  0.015 ;   //  Strafe Speed Control "Gain".  e.g. Ramp up t
      */
     public void moveRobot(double x, double y, double yaw) {
         // Calculate wheel powers.
-        double frontLeftPower    =  x - y - yaw;
-        double frontRightPower   =  x + y + yaw;
-        double backLeftPower     =  x + y - yaw;
-        double backRightPower    =  x - y + yaw;
+        double frontLeftPower = x - y - yaw;
+        double frontRightPower = x + y + yaw;
+        double backLeftPower = x + y - yaw;
+        double backRightPower = x - y + yaw;
 
         // Normalize wheel powers to be less than 1.0
         double max = Math.max(Math.abs(frontLeftPower), Math.abs(frontRightPower));
@@ -402,7 +400,7 @@ double STRAFE_GAIN =  0.015 ;   //  Strafe Speed Control "Gain".  e.g. Ramp up t
      Manually set the camera gain and exposure.
      This can only be called AFTER calling initAprilTag(), and only works for Webcams;
     */
-    private void    setManualExposure(int exposureMS, int gain) {
+    private void setManualExposure(int exposureMS, int gain) {
         // Wait for the camera to be open, then use the controls
 
         if (visionPortal == null) {
@@ -421,14 +419,13 @@ double STRAFE_GAIN =  0.015 ;   //  Strafe Speed Control "Gain".  e.g. Ramp up t
         }
 
         // Set camera controls unless we are stopping.
-        if (!isStopRequested())
-        {
+        if (!isStopRequested()) {
             ExposureControl exposureControl = visionPortal.getCameraControl(ExposureControl.class);
             if (exposureControl.getMode() != ExposureControl.Mode.Manual) {
                 exposureControl.setMode(ExposureControl.Mode.Manual);
                 sleep(50);
             }
-            exposureControl.setExposure((long)exposureMS, TimeUnit.MILLISECONDS);
+            exposureControl.setExposure((long) exposureMS, TimeUnit.MILLISECONDS);
             sleep(20);
             GainControl gainControl = visionPortal.getCameraControl(GainControl.class);
             gainControl.setGain(gain);
@@ -436,3 +433,22 @@ double STRAFE_GAIN =  0.015 ;   //  Strafe Speed Control "Gain".  e.g. Ramp up t
         }
     }
 }
+
+
+
+/* private final boolean USE_WEBCAM = true;  // Set true to use a webcam, or false for a phone camera
+    private final int DESIRED_TAG_ID = -1;    // The tag you want to approach, or set to -1 for ANY tag.
+    private final String DESIRED_CLUSTER_NAME = null; // The cluster name you want to approach, or set null for ANY cluster.
+
+    private VisionPortal visionPortal;               // Used to manage the video source.
+    private AprilTagProcessor aprilTag;              // Used for managing the AprilTag detection process.
+
+    private boolean targetFound  = false;    // Set to true when an AprilTag/Cluster target is detected
+    private String targetName    = "none";
+    private int    targetID      = 0;
+    private double targetRange   = 0;
+    private double targetBearing = 0;
+    private double targetYaw     = 0;
+
+
+    */
