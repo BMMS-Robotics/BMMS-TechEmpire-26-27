@@ -36,8 +36,8 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.hardware.Servo;
 
-import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
-import org.firstinspires.ftc.robotcore.external.navigation.Position;
+//import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+//import org.firstinspires.ftc.robotcore.external.navigation.Position;
 
 /*
  * This OpMode illustrates how to program your robot to drive field relative.  This means
@@ -102,7 +102,7 @@ public class RobotTeleopMecanumFieldRelativeDrive extends OpMode {
         RevHubOrientationOnRobot orientationOnRobot = new
                 RevHubOrientationOnRobot(logoDirection, usbDirection);
         imu.initialize(new IMU.Parameters(orientationOnRobot));
-        pollenGate.setPosition(0.0);
+        pollenGate.setPosition(0.05);
         telemetry.addData("Position", pollenGate.getPosition());
         telemetry.update();
     }
@@ -158,7 +158,7 @@ public class RobotTeleopMecanumFieldRelativeDrive extends OpMode {
             telemetry.addData("Position", "Open (0.6)");
             telemetry.update();
         }
-
+/*
         if (gamepad2.aWasPressed()) {
             n *= -1;
         }
@@ -166,7 +166,7 @@ public class RobotTeleopMecanumFieldRelativeDrive extends OpMode {
         if (gamepad2.xWasPressed()) {
             p *= -1;
         }
-
+*/
         if (nectarShooterSwag.getPower() == 0 && gamepad2.right_bumper) {
             nectarShooterSwag.setPower(n);
         } else if (nectarShooterSwag.getPower() != 0 && gamepad2.right_bumper) {
@@ -180,26 +180,38 @@ public class RobotTeleopMecanumFieldRelativeDrive extends OpMode {
             pollenShooterSwag.setPower(0);
         }
 
-        if (intakebob.getPower() == 0 && gamepad2.b) {
+        if (intakebob.getPower() == 0 && gamepad2.dpad_left) {
             intakebob.setPower(-0.70);
-        } else if (intakebob.getPower() < 0 && gamepad2.b) {
+        } else if (intakebob.getPower() == 0 && gamepad2.dpad_right) {
+            intakebob.setPower(0.70);
+        } else {
             intakebob.setPower(0);
         }
 
-        if (gamepad2.left_stick_x > 0) {
+        if (gamepad2.dpad_down) {
             windowWasher.setPower(-0.5);
-        } else if (gamepad2.left_stick_x < 0) {
+        } else if (gamepad2.dpad_up) {
             windowWasher.setPower(0.5);
         } else {
             windowWasher.setPower(0);
         }
 
+        if (gamepad2.left_trigger_pressed)  {
+            intakebob.setPower(-0.7);
+            windowWasher.setPower(-0.5);
+        } else if (gamepad2.right_trigger_pressed) {
+            intakebob.setPower(0.7);
+            windowWasher.setPower(0.5);
+        } else {
+            intakebob.setPower(0);
+            windowWasher.setPower(0);
+        }
 
 
     }
 
 
-
+/*
     // This routine drives the robot field relative
     private void driveFieldRelative(double forward, double right, double rotate) {
         // First, convert direction being asked to drive to polar coordinates
@@ -210,14 +222,14 @@ public class RobotTeleopMecanumFieldRelativeDrive extends OpMode {
         theta = AngleUnit.normalizeRadians(theta -
                 imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS));
 
-        // Third, convert back to cartesian
+        // Third, convert back to Cartesian
         double newForward = r * Math.sin(theta);
         double newRight = r * Math.cos(theta);
 
         // Finally, call the drive method with robot relative forward and right amounts
         drive(newForward, newRight, rotate);
     }
-
+*/
     // Thanks to FTC16072 for sharing this code!!
     public void drive(double forward, double right, double rotate) {
         // This calculates the power needed for each wheel based on the amount of forward,
@@ -231,7 +243,7 @@ public class RobotTeleopMecanumFieldRelativeDrive extends OpMode {
         double maxSpeed = 1.0;  // make this slower for outreaches
 
         // This is needed to make sure we don't pass > 1.0 to any wheel
-        // It allows us to keep all of the motors in proportion to what they should
+        // It allows us to keep all motors in proportion to what they should
         // be and not get clipped
         maxPower = Math.max(maxPower, Math.abs(frontLeftPower));
         maxPower = Math.max(maxPower, Math.abs(frontRightPower));
