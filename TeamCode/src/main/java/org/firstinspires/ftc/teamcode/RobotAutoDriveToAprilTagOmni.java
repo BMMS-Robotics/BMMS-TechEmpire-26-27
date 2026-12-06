@@ -133,6 +133,23 @@ public class RobotAutoDriveToAprilTagOmni extends LinearOpMode {
     private double targetBearing = 0;
     private double targetYaw = 0;
 
+    /* private final boolean USE_WEBCAM = true;  // Set true to use a webcam, or false for a phone camera
+    private final int DESIRED_TAG_ID = -1;    // The tag you want to approach, or set to -1 for ANY tag.
+    private final String DESIRED_CLUSTER_NAME = null; // The cluster name you want to approach, or set null for ANY cluster.
+
+    private VisionPortal visionPortal;               // Used to manage the video source.
+    private AprilTagProcessor aprilTag;              // Used for managing the AprilTag detection process.
+
+    private boolean targetFound  = false;    // Set to true when an AprilTag/Cluster target is detected
+    private String targetName    = "none";
+    private int    targetID      = 0;
+    private double targetRange   = 0;
+    private double targetBearing = 0;
+    private double targetYaw     = 0;
+
+
+    */
+
     @Override
     public void runOpMode() {
         double drive = 0;        // Desired forward power/speed (-1 to +1)
@@ -433,22 +450,3 @@ public class RobotAutoDriveToAprilTagOmni extends LinearOpMode {
         }
     }
 }
-
-
-
-/* private final boolean USE_WEBCAM = true;  // Set true to use a webcam, or false for a phone camera
-    private final int DESIRED_TAG_ID = -1;    // The tag you want to approach, or set to -1 for ANY tag.
-    private final String DESIRED_CLUSTER_NAME = null; // The cluster name you want to approach, or set null for ANY cluster.
-
-    private VisionPortal visionPortal;               // Used to manage the video source.
-    private AprilTagProcessor aprilTag;              // Used for managing the AprilTag detection process.
-
-    private boolean targetFound  = false;    // Set to true when an AprilTag/Cluster target is detected
-    private String targetName    = "none";
-    private int    targetID      = 0;
-    private double targetRange   = 0;
-    private double targetBearing = 0;
-    private double targetYaw     = 0;
-
-
-    */
