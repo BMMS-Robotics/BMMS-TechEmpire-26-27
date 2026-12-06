@@ -37,6 +37,7 @@ import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.Position;
 
 /*
  * This OpMode illustrates how to program your robot to drive field relative.  This means
@@ -101,8 +102,9 @@ public class RobotTeleopMecanumFieldRelativeDrive extends OpMode {
         RevHubOrientationOnRobot orientationOnRobot = new
                 RevHubOrientationOnRobot(logoDirection, usbDirection);
         imu.initialize(new IMU.Parameters(orientationOnRobot));
+        pollenGate.setPosition(0.0);
         telemetry.addData("Position", pollenGate.getPosition());
-
+        telemetry.update();
     }
 
     @Override
@@ -130,6 +132,32 @@ public class RobotTeleopMecanumFieldRelativeDrive extends OpMode {
 
         double n = 0.55;
         double p = -0.50;
+        telemetry.addData("Position",pollenGate.getPosition());
+        /*
+        if(gamepad2.b){
+            pollenGate.setPosition(0.5);
+        telemetry.addData("Position", "Center (0.5)");
+        telemetry.update();
+        } else if (gamepad2.y){
+            pollenGate.setPosition(0.25);
+            telemetry.addData("Position", "Open (1.0)");
+            telemetry.update();
+        } else if(gamepad2.a){
+            pollenGate.setPosition(0.0);
+            telemetry.addData("Position", "Closed (0.0)");
+            telemetry.update();
+        }
+        */
+
+        if(gamepad2.a){
+            pollenGate.setPosition(0.05);
+            telemetry.addData("Position", "Closed (0.05)");
+            telemetry.update();
+        } else if (gamepad2.y) {
+            pollenGate.setPosition(0.6);
+            telemetry.addData("Position", "Open (0.6)");
+            telemetry.update();
+        }
 
         if (gamepad2.aWasPressed()) {
             n *= -1;
