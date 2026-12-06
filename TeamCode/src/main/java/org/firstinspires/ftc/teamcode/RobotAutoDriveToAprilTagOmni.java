@@ -270,9 +270,9 @@ public class RobotAutoDriveToAprilTagOmni extends LinearOpMode
 
 
             if (pollenShooterSwag.getPower() == 0 && gamepad2.left_bumper) {
-                pollenShooterSwag.setPower(p);
+                pollenShooterSwag.setVelocity(targetTPS);
             } else if (pollenShooterSwag.getPower() != 0 && gamepad2.left_bumper) {
-                pollenShooterSwag.setPower(0);
+                pollenShooterSwag.setVelocity(0);
             }
 
             if (intakebob.getPower() == 0 && gamepad2.dpad_left) {
