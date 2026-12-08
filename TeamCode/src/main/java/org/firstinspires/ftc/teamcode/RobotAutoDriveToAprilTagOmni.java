@@ -104,7 +104,7 @@ public class RobotAutoDriveToAprilTagOmni extends LinearOpMode
     //  Set the GAIN constants to control the relationship between the measured position error, and how much power is
     //  applied to the drive motors to correct the error.
     //  Drive = Error * Gain    Make these values smaller for smoother control, or larger for a more aggressive response.
-    final double SPEED_GAIN  =  0.02  ;   //  Forward Speed Control "Gain". e.g. Ramp up to 50% power at a 25 inch error.   (0.50 / 25.0)
+    final double SPEED_GAIN  =  0.02  ;   //  Forward Speed Control "Gain". e.g. Ramp up to 50% power at a 25-inch error.   (0.50 / 25.0)
     final double DESIRED_DISTANCE = 30.0; //  this is how close the camera should get to the target (inches)
     double STRAFE_GAIN =  0.015 ;   //  Strafe Speed Control "Gain".  e.g. Ramp up to 37% power at a 25 degree Yaw error.   (0.375 / 25.0)
     final double TURN_GAIN   =  0.01  ;   //  Turn Control "Gain".  e.g. Ramp up to 25% power at a 25 degree error. (0.25 / 25.0)
@@ -138,7 +138,7 @@ public class RobotAutoDriveToAprilTagOmni extends LinearOpMode
     int targetRPM = 3000;
     int targetTPS = ( targetRPM * 28) / 60;
 
-    double servoPosition = 0.0;
+//    double servoPosition = 0.0;
     @Override public void runOpMode()
     {
         double  drive           = 0;        // Desired forward power/speed (-1 to +1)
@@ -227,7 +227,7 @@ public class RobotAutoDriveToAprilTagOmni extends LinearOpMode
                 }
             }
             double n = 0.55;
-            double p = -0.50;
+        //    double p = -0.50;
             telemetry.addData("Position",pollenGate.getPosition());
         /*
         if(gamepad2.b){
@@ -246,11 +246,11 @@ public class RobotAutoDriveToAprilTagOmni extends LinearOpMode
         */
             if(gamepad2.a){
                 pollenGate.setPosition(0.6);
-                telemetry.addData("Position", " Open (0.6)");
+                telemetry.addData("Position", "Closed (0.6)");
                 telemetry.update();
             } else if (gamepad2.y) {
                 pollenGate.setPosition(0.0);
-                telemetry.addData("Position", "Closed (0.0)");
+                telemetry.addData("Position", "Open (0.0)");
                 telemetry.update();
             }
 /*
@@ -328,7 +328,7 @@ public class RobotAutoDriveToAprilTagOmni extends LinearOpMode
 
                 telemetry.addData("Auto","Drive %5.2f, Strafe %5.2f, Turn %5.2f ", drive, strafe, turn);
             } else {
-                // drive using manual POV Joystick mode.  Slow things down to make the robot more controlable.
+                // drive using manual POV Joystick mode.  Slow things down to make the robot more controllable.
                 drive  = -gamepad1.right_stick_y  / 2.0;  // Reduce drive rate to 50%.
                 strafe = -gamepad1.right_stick_x  / 2.0;  // Reduce strafe rate to 50%.
                 turn   = -gamepad1.left_stick_x / 3.0;  // Reduce turn rate to 33%.
