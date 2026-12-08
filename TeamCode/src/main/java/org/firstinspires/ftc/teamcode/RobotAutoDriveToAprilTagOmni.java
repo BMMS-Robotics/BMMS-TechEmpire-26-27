@@ -34,6 +34,7 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.Range;
@@ -135,7 +136,7 @@ public class RobotAutoDriveToAprilTagOmni extends LinearOpMode
     private double targetRange   = 0;
     private double targetBearing = 0;
     private double targetYaw     = 0;
-    int targetRPM = 3000;
+    int targetRPM = 2625;
     int targetTPS = ( targetRPM * 28) / 60;
 
 //    double servoPosition = 0.0;
@@ -168,6 +169,8 @@ public class RobotAutoDriveToAprilTagOmni extends LinearOpMode
         intakebob = hardwareMap.get(DcMotor.class, "intakebob");
         windowWasher = hardwareMap.get(DcMotor.class, "window_washer");
         pollenGate = hardwareMap.get(Servo.class, "pollen_gate");
+
+        pollenShooterSwag.setDirection(DcMotorEx.Direction.REVERSE);
 
         pollenGate.setPosition(0.0);
         PIDFCoefficients pidf = new PIDFCoefficients(1.3, 0, 0, 13.0);
@@ -291,16 +294,16 @@ public class RobotAutoDriveToAprilTagOmni extends LinearOpMode
                 windowWasher.setPower(0);
             }
 
-            if (gamepad2.left_trigger_pressed)  {
+            if (gamepad2.right_trigger_pressed)  {
                 intakebob.setPower(-0.7);
                 windowWasher.setPower(-0.5);
-            } else if (gamepad2.right_trigger_pressed) {
+            } else if (gamepad2.left_trigger_pressed) {
                 intakebob.setPower(0.7);
                 windowWasher.setPower(0.5);
-            } else {
+            } /*else {
                 intakebob.setPower(0);
                 windowWasher.setPower(0);
-            }
+            }*/
 
             // Tell the driver what we see, and what to do.
             if (targetFound) {
@@ -329,9 +332,9 @@ public class RobotAutoDriveToAprilTagOmni extends LinearOpMode
                 telemetry.addData("Auto","Drive %5.2f, Strafe %5.2f, Turn %5.2f ", drive, strafe, turn);
             } else {
                 // drive using manual POV Joystick mode.  Slow things down to make the robot more controllable.
-                drive  = -gamepad1.right_stick_y  / 2.0;  // Reduce drive rate to 50%.
-                strafe = -gamepad1.right_stick_x  / 2.0;  // Reduce strafe rate to 50%.
-                turn   = -gamepad1.left_stick_x / 3.0;  // Reduce turn rate to 33%.
+                drive  = -gamepad1.right_stick_y / 1.25 ;  // Reduce drive rate to 50%.
+                strafe = -gamepad1.right_stick_x / 1.25 ;  // Reduce strafe rate to 50%.
+                turn   = -gamepad1.left_stick_x  / 1.45;  // Reduce turn rate to 33%.
                 telemetry.addData("Manual","Drive %5.2f, Strafe %5.2f, Turn %5.2f ", drive, strafe, turn);
             }
             telemetry.update();

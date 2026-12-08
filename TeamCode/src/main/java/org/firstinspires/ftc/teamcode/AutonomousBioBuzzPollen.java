@@ -183,6 +183,8 @@ public class AutonomousBioBuzzPollen extends LinearOpMode {
         windowWasher = hardwareMap.get(DcMotor.class, "window_washer");
         pollenGate = hardwareMap.get(Servo.class, "pollen_gate");
 
+        pollenShooterSwag.setDirection(DcMotorEx.Direction.REVERSE);
+
         pollenGate.setPosition(0.0); // Closed
         PIDFCoefficients pidf = new PIDFCoefficients(1.3, 0, 0, 13.0);
         pollenShooterSwag.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidf);
