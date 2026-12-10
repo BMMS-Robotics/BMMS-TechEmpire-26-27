@@ -137,7 +137,9 @@ public class RobotAutoDriveToAprilTagOmni extends LinearOpMode
     private double targetBearing = 0;
     private double targetYaw     = 0;
     int targetRPM = 2625;
-    int targetTPS = ( targetRPM * 28) / 60;
+    int targetTPS = (targetRPM * 28) / 60;
+    final double VELOCITY_TOLERANCE = 50.0; // Adjust ticks/sec tolerance as needed
+    final double WINDOW_WASHER_AUTO_POWER = 0.5;
 
 //    double servoPosition = 0.0;
     @Override public void runOpMode()
@@ -146,6 +148,10 @@ public class RobotAutoDriveToAprilTagOmni extends LinearOpMode
         double  strafe          = 0;        // Desired strafe power/speed (-1 to +1)
         double  turn            = 0;        // Desired turning power/speed (-1 to +1)
 
+        boolean pollenShooterRunning = false;
+        boolean autoTriggeredThisSpin = false;
+        boolean prevLeftBumper2 = false;
+        boolean prevRightBumper2 = false;
         // Initialize the Apriltag Detection process
         initAprilTag();
 
@@ -165,7 +171,7 @@ public class RobotAutoDriveToAprilTagOmni extends LinearOpMode
         frontRightDrive.setDirection(DcMotor.Direction.FORWARD);
         backRightDrive.setDirection(DcMotor.Direction.FORWARD);
         nectarShooterSwag = hardwareMap.get(DcMotor.class, "nectar_shooter_swag");
-        pollenShooterSwag = (DcMotorEx)hardwareMap.get(DcMotor.class, "pollen_shooter_swag");
+        pollenShooterSwag = (DcMotorEx) hardwareMap.get(DcMotor.class, "pollen_shooter_swag");
         intakebob = hardwareMap.get(DcMotor.class, "intakebob");
         windowWasher = hardwareMap.get(DcMotor.class, "window_washer");
         pollenGate = hardwareMap.get(Servo.class, "pollen_gate");
@@ -174,7 +180,7 @@ public class RobotAutoDriveToAprilTagOmni extends LinearOpMode
 
         pollenGate.setPosition(0.0);
         PIDFCoefficients pidf = new PIDFCoefficients(1.3, 0, 0, 13.0);
-        pollenShooterSwag.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,pidf);
+        pollenShooterSwag.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidf);
         if (USE_WEBCAM)
             setManualExposure(6, 250);  // Use low exposure time to reduce motion blur
 
@@ -229,91 +235,84 @@ public class RobotAutoDriveToAprilTagOmni extends LinearOpMode
                     }
                 }
             }
+
             double n = 0.55;
-        //    double p = -0.50;
-            telemetry.addData("Position",pollenGate.getPosition());
-        /*
-        if(gamepad2.b){
-            pollenGate.setPosition(0.5);
-        telemetry.addData("Position", "Center (0.5)");
-        telemetry.update();
-        } else if (gamepad2.y){
-            pollenGate.setPosition(0.25);
-            telemetry.addData("Position", "Open (1.0)");
-            telemetry.update();
-        } else if(gamepad2.a){
-            pollenGate.setPosition(0.0);
-            telemetry.addData("Position", "Closed (0.0)");
-            telemetry.update();
-        }
-        */
-            if(gamepad2.a){
+            telemetry.addData("Position", pollenGate.getPosition());
+
+            // Toggle nectar shooter on press
+            if (gamepad2.right_bumper && !prevRightBumper2) {
+                nectarShooterSwag.setPower(nectarShooterSwag.getPower() == 0 ? n : 0);
+            }
+            prevRightBumper2 = gamepad2.right_bumper;
+
+            // Toggle pollen shooter velocity on press
+            if (gamepad2.left_bumper && !prevLeftBumper2) {
+                if (!pollenShooterRunning) {
+                    pollenShooterSwag.setVelocity(targetTPS);
+                    pollenShooterRunning = true;
+                    autoTriggeredThisSpin = false;
+                } else {
+                    pollenShooterSwag.setVelocity(0);
+                    pollenShooterRunning = false;
+                    autoTriggeredThisSpin = false;
+                }
+            }
+            prevLeftBumper2 = gamepad2.left_bumper;
+
+            // Automatic action once when pollenShooterSwag reaches target velocity
+            double currentVelocity = Math.abs(pollenShooterSwag.getVelocity());
+            if (pollenShooterRunning
+                    && !autoTriggeredThisSpin
+                    && currentVelocity >= (targetTPS - VELOCITY_TOLERANCE)) {
+                pollenGate.setPosition(0.0); // Open gate
+                windowWasher.setPower(WINDOW_WASHER_AUTO_POWER); // Start window washer
+                autoTriggeredThisSpin = true;
+            }
+
+            // Manual pollenGate controls (override auto state)
+            if (gamepad2.a) {
                 pollenGate.setPosition(0.6);
                 telemetry.addData("Position", "Closed (0.6)");
-                telemetry.update();
             } else if (gamepad2.y) {
                 pollenGate.setPosition(0.0);
                 telemetry.addData("Position", "Open (0.0)");
-                telemetry.update();
-            }
-/*
-        if (gamepad2.aWasPressed()) {
-            n *= -1;
-        }
-
-        if (gamepad2.xWasPressed()) {
-            p *= -1;
-        }
-*/
-            if (nectarShooterSwag.getPower() == 0 && gamepad2.right_bumper) {
-                nectarShooterSwag.setPower(n);
-            } else if (nectarShooterSwag.getPower() != 0 && gamepad2.right_bumper) {
-                nectarShooterSwag.setPower(0);
             }
 
-
-            if (pollenShooterSwag.getPower() == 0 && gamepad2.left_bumper) {
-                pollenShooterSwag.setVelocity(targetTPS);
-            } else if (pollenShooterSwag.getPower() != 0 && gamepad2.left_bumper) {
-                pollenShooterSwag.setVelocity(0);
-            }
-
-            if (intakebob.getPower() == 0 && gamepad2.dpad_left) {
+            // Intake manual control
+            if (gamepad2.dpad_left) {
                 intakebob.setPower(-0.70);
-            } else if (intakebob.getPower() == 0 && gamepad2.dpad_right) {
+            } else if (gamepad2.dpad_right) {
                 intakebob.setPower(0.70);
             } else {
                 intakebob.setPower(0);
             }
 
+            // Manual windowWasher controls (override auto state when pressed)
             if (gamepad2.dpad_down) {
                 windowWasher.setPower(-0.5);
             } else if (gamepad2.dpad_up) {
                 windowWasher.setPower(0.5);
-            } else {
+            } else if (!autoTriggeredThisSpin) {
                 windowWasher.setPower(0);
             }
 
-            if (gamepad2.right_trigger_pressed)  {
+            if (gamepad2.right_trigger_pressed) {
                 intakebob.setPower(-0.7);
                 windowWasher.setPower(-0.5);
             } else if (gamepad2.left_trigger_pressed) {
                 intakebob.setPower(0.7);
                 windowWasher.setPower(0.5);
-            } /*else {
-                intakebob.setPower(0);
-                windowWasher.setPower(0);
-            }*/
+            }
 
             // Tell the driver what we see, and what to do.
             if (targetFound) {
-                telemetry.addData("\n>","HOLD Left-Bumper to Drive to Target\n");
+                telemetry.addData("\n>", "HOLD Left-Bumper to Drive to Target\n");
                 telemetry.addData("Found", "ID %d (%s)", targetID, targetName);
-                telemetry.addData("Range",  "%5.1f inches", targetRange);
-                telemetry.addData("Bearing","%3.0f degrees", targetBearing);
-                telemetry.addData("Yaw","%3.0f degrees", targetYaw);
+                telemetry.addData("Range", "%5.1f inches", targetRange);
+                telemetry.addData("Bearing", "%3.0f degrees", targetBearing);
+                telemetry.addData("Yaw", "%3.0f degrees", targetYaw);
             } else {
-                telemetry.addData("\n>","Drive using joysticks to find valid target\n");
+                telemetry.addData("\n>", "Drive using joysticks to find valid target\n");
             }
 
             // If Left Bumper is being pressed, AND we have found the desired target, Drive to target Automatically .
@@ -326,10 +325,10 @@ public class RobotAutoDriveToAprilTagOmni extends LinearOpMode
 
                 // Use the speed and turn "gains" to calculate how we want the robot to move.
                 drive  = Range.clip(rangeError * SPEED_GAIN, -MAX_AUTO_SPEED, MAX_AUTO_SPEED);
-                turn   = Range.clip(headingError * TURN_GAIN, -MAX_AUTO_TURN, MAX_AUTO_TURN) ;
+                turn   = Range.clip(headingError * TURN_GAIN, -MAX_AUTO_TURN, MAX_AUTO_TURN);
                 strafe = Range.clip(-yawError * STRAFE_GAIN, -MAX_AUTO_STRAFE, MAX_AUTO_STRAFE);
 
-                telemetry.addData("Auto","Drive %5.2f, Strafe %5.2f, Turn %5.2f ", drive, strafe, turn);
+                telemetry.addData("Auto", "Drive %5.2f, Strafe %5.2f, Turn %5.2f ", drive, strafe, turn);
             } else {
                 // drive using manual POV Joystick mode.  Slow things down to make the robot more controllable.
                 drive  = -gamepad1.right_stick_y / 1.25 ;  // Reduce drive rate to 50%.
@@ -437,7 +436,7 @@ public class RobotAutoDriveToAprilTagOmni extends LinearOpMode
                 exposureControl.setMode(ExposureControl.Mode.Manual);
                 sleep(50);
             }
-            exposureControl.setExposure((long)exposureMS, TimeUnit.MILLISECONDS);
+            exposureControl.setExposure((long) exposureMS, TimeUnit.MILLISECONDS);
             sleep(20);
             GainControl gainControl = visionPortal.getCameraControl(GainControl.class);
             gainControl.setGain(gain);
