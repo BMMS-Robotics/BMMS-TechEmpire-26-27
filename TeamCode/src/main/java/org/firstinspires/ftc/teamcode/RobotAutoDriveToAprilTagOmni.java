@@ -106,7 +106,7 @@ public class RobotAutoDriveToAprilTagOmni extends LinearOpMode
     //  applied to the drive motors to correct the error.
     //  Drive = Error * Gain    Make these values smaller for smoother control, or larger for a more aggressive response.
     final double SPEED_GAIN  =  0.02  ;   //  Forward Speed Control "Gain". e.g. Ramp up to 50% power at a 25-inch error.   (0.50 / 25.0)
-    final double DESIRED_DISTANCE = 30.0; //  this is how close the camera should get to the target (inches)
+    final double DESIRED_DISTANCE = 64.8; //  this is how close the camera should get to the target (inches)
     double STRAFE_GAIN =  0.015 ;   //  Strafe Speed Control "Gain".  e.g. Ramp up to 37% power at a 25 degree Yaw error.   (0.375 / 25.0)
     final double TURN_GAIN   =  0.01  ;   //  Turn Control "Gain".  e.g. Ramp up to 25% power at a 25 degree error. (0.25 / 25.0)
 
@@ -133,10 +133,10 @@ public class RobotAutoDriveToAprilTagOmni extends LinearOpMode
     private boolean targetFound  = false;    // Set to true when an AprilTag/Cluster target is detected
     private String targetName    = "none";
     private int    targetID      = 0;
-    private double targetRange   = 0;
-    private double targetBearing = 0;
-    private double targetYaw     = 0;
-    int targetRPM = 2625;
+    private double targetRange   = 64.8;
+    private double targetBearing = 1;
+    private double targetYaw     = -3;
+    int targetRPM = 2525;
     int targetTPS = (targetRPM * 28) / 60;
     final double VELOCITY_TOLERANCE = 50.0; // Adjust ticks/sec tolerance as needed
     final double WINDOW_WASHER_AUTO_POWER = 0.5;
@@ -154,7 +154,6 @@ public class RobotAutoDriveToAprilTagOmni extends LinearOpMode
         boolean prevRightBumper2 = false;
         // Initialize the Apriltag Detection process
         initAprilTag();
-
         // Initialize the hardware variables. Note that the strings used here as parameters
         // to 'get' must match the names assigned during the robot configuration.
         // step (using the FTC Robot Controller app on the phone).
@@ -178,7 +177,7 @@ public class RobotAutoDriveToAprilTagOmni extends LinearOpMode
 
         pollenShooterSwag.setDirection(DcMotorEx.Direction.REVERSE);
 
-        pollenGate.setPosition(0.0);
+        pollenGate.setPosition(0.6);
         PIDFCoefficients pidf = new PIDFCoefficients(1.3, 0, 0, 13.0);
         pollenShooterSwag.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidf);
         if (USE_WEBCAM)
@@ -238,12 +237,18 @@ public class RobotAutoDriveToAprilTagOmni extends LinearOpMode
 
             double n = 0.55;
             telemetry.addData("Position", pollenGate.getPosition());
-
+            /*
             // Toggle nectar shooter on press
             if (gamepad2.right_bumper && !prevRightBumper2) {
                 nectarShooterSwag.setPower(nectarShooterSwag.getPower() == 0 ? n : 0);
             }
             prevRightBumper2 = gamepad2.right_bumper;
+            */
+
+            // Toggle pollen shooter eject
+            if (gamepad2.right_bumper) {
+                pollenShooterSwag.setVelocity(-targetTPS);
+            }
 
             // Toggle pollen shooter velocity on press
             if (gamepad2.left_bumper && !prevLeftBumper2) {
@@ -331,9 +336,9 @@ public class RobotAutoDriveToAprilTagOmni extends LinearOpMode
                 telemetry.addData("Auto", "Drive %5.2f, Strafe %5.2f, Turn %5.2f ", drive, strafe, turn);
             } else {
                 // drive using manual POV Joystick mode.  Slow things down to make the robot more controllable.
-                drive  = -gamepad1.right_stick_y / 1.25 ;  // Reduce drive rate to 50%.
-                strafe = -gamepad1.right_stick_x / 1.25 ;  // Reduce strafe rate to 50%.
-                turn   = -gamepad1.left_stick_x  / 1.45;  // Reduce turn rate to 33%.
+                drive  = -gamepad1.right_stick_y / 1.45 ;  // Reduce drive rate to 70%.
+                strafe = -gamepad1.right_stick_x / 1.45 ;  // Reduce strafe rate to 70%.
+                turn   = -gamepad1.left_stick_x  / 1.45;  // Reduce turn rate to 70%.
                 telemetry.addData("Manual","Drive %5.2f, Strafe %5.2f, Turn %5.2f ", drive, strafe, turn);
             }
             telemetry.update();

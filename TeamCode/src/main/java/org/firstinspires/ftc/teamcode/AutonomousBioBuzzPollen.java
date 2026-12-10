@@ -107,7 +107,7 @@ public class AutonomousBioBuzzPollen extends LinearOpMode {
     // --- Autonomous Timing & Fallback Constants ---
     private static final double AUTO_TOTAL_SECONDS = 30.0;
     private static final double FALLBACK_START_SECOND = AUTO_TOTAL_SECONDS - 5.0; // 25.0s elapsed -> 5s left
-    private static final double LAUNCH_DURATION_SECONDS = 10.0;
+    private static final double LAUNCH_DURATION_SECONDS = 5.0;
 
     // Tune these durations on your robot for 2 ft left strafe and 5 ft forward drive
     private static final double FALLBACK_STRAFE_POWER = 0.5;
@@ -148,11 +148,11 @@ public class AutonomousBioBuzzPollen extends LinearOpMode {
 
     private boolean clusterFound = false;
     private String targetName = "none";
-    private double targetRange = 0.0;
-    private double targetBearing = 0.0;
-    private double targetYaw = 0.0;
+    private double targetRange = 64.8;
+    private double targetBearing = 1;
+    private double targetYaw = -3;
 
-    private final int targetRPM = 3000;
+    private final int targetRPM = 2525;
     private final int targetTPS = (targetRPM * 28) / 60;
 
     private final ElapsedTime autoTimer = new ElapsedTime();
@@ -268,7 +268,7 @@ public class AutonomousBioBuzzPollen extends LinearOpMode {
 
     private void launchPollenForDuration(double durationSeconds) {
         pollenShooterSwag.setVelocity(targetTPS);
-        pollenGate.setPosition(0.6); // Open gate from TeleOp
+        pollenGate.setPosition(0.0); // Open gate from TeleOp
 
         ElapsedTime launchTimer = new ElapsedTime();
         while (opModeIsActive()
@@ -281,7 +281,7 @@ public class AutonomousBioBuzzPollen extends LinearOpMode {
             sleep(20);
         }
 
-        pollenGate.setPosition(0.0);
+        pollenGate.setPosition(0.6);
         pollenShooterSwag.setVelocity(0);
     }
 
