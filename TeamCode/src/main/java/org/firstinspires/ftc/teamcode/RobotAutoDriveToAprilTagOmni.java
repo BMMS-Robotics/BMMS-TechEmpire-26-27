@@ -7,8 +7,8 @@
  * Redistributions of source code must retain the above copyright notice, this list
  * of conditions and the following disclaimer.
  *
- * Redistributions in binary form must reproduce the above copyright notice, this
- * list of conditions and the following disclaimer in the documentation and/or
+ * Redistributions in binary form must reproduce the above copyright notice, this list
+ * of conditions and the following disclaimer in the documentation and/or
  * other materials provided with the distribution.
  *
  * Neither the name of FIRST nor the names of its contributors may be used to endorse or
@@ -32,24 +32,12 @@ package org.firstinspires.ftc.teamcode;
 import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
-import com.qualcomm.robotcore.hardware.PIDFCoefficients;
-import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.Range;
-import org.firstinspires.ftc.robotcore.external.hardware.camera.BuiltinCameraDirection;
-import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
-import org.firstinspires.ftc.robotcore.external.hardware.camera.controls.ExposureControl;
-import org.firstinspires.ftc.robotcore.external.hardware.camera.controls.GainControl;
-import org.firstinspires.ftc.vision.VisionPortal;
 import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
-import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
 import org.firstinspires.ftc.vision.apriltag.AprilTagSingleDetection;
 
 import java.util.List;
-import java.util.concurrent.TimeUnit;
 
 /*
  * This OpMode illustrates using a camera to locate and drive towards a specific AprilTag or AprilTag Cluster
@@ -77,7 +65,7 @@ import java.util.concurrent.TimeUnit;
  * This sample assumes that the current game AprilTag Library (usually for the current season) is being loaded by default,
  * so you should choose to approach a valid tag ID.
  *
- * Under manual control, the left stick will move forward/back & left/right.  The right stick will rotate the robot.
+ * Under manual control, the right stick will move forward/back & left/right.  The left stick will rotate the robot.
  * Manually drive the robot until it displays Target data on the Driver Station.
  *
  * Press and hold the *Left Bumper* to enable the automatic "Drive to target" mode.
@@ -100,48 +88,23 @@ import java.util.concurrent.TimeUnit;
 //@Disabled
 public class RobotAutoDriveToAprilTagOmni extends LinearOpMode
 {
-    // Adjust these numbers to suit your robot.
+    private final HardwareClass robot = new HardwareClass();
 
-    //  Set the GAIN constants to control the relationship between the measured position error, and how much power is
-    //  applied to the drive motors to correct the error.
-    //  Drive = Error * Gain    Make these values smaller for smoother control, or larger for a more aggressive response.
-    final double SPEED_GAIN  =  0.02  ;   //  Forward Speed Control "Gain". e.g. Ramp up to 50% power at a 25-inch error.   (0.50 / 25.0)
-    final double DESIRED_DISTANCE = 64.8; //  this is how close the camera should get to the target (inches)
-    double STRAFE_GAIN =  0.015 ;   //  Strafe Speed Control "Gain".  e.g. Ramp up to 37% power at a 25 degree Yaw error.   (0.375 / 25.0)
-    final double TURN_GAIN   =  0.01  ;   //  Turn Control "Gain".  e.g. Ramp up to 25% power at a 25 degree error. (0.25 / 25.0)
-
-    final double MAX_AUTO_SPEED = 0.5;    //  Clip the approach speed to this max value (adjust for your robot)
-    final double MAX_AUTO_STRAFE= 0.5;    //  Clip the strafing speed to this max value (adjust for your robot)
-    final double MAX_AUTO_TURN  = 0.3;    //  Clip the turn speed to this max value (adjust for your robot)
-
-    private DcMotor frontLeftDrive = null;  //  Used to control the left front drive wheel
-    private DcMotor frontRightDrive = null; //  Used to control the right front drive wheel
-    private DcMotor backLeftDrive = null;   //  Used to control the left back drive wheel
-    private DcMotor backRightDrive = null;  //  Used to control the right back drive wheel
-    DcMotor nectarShooterSwag;
-    DcMotorEx pollenShooterSwag;
-    DcMotor intakebob;
-    DcMotor windowWasher;
-    Servo pollenGate;
-    private final boolean USE_WEBCAM = true;  // Set true to use a webcam, or false for a phone camera
     private final int DESIRED_TAG_ID = -1;    // The tag you want to approach, or set to -1 for ANY tag.
     private final String DESIRED_CLUSTER_NAME = null; // The cluster name you want to approach, or set null for ANY cluster.
-
-    private VisionPortal visionPortal;               // Used to manage the video source.
-    private AprilTagProcessor aprilTag;              // Used for managing the AprilTag detection process.
 
     private boolean targetFound  = false;    // Set to true when an AprilTag/Cluster target is detected
     private String targetName    = "none";
     private int    targetID      = 0;
-    private double targetRange   = 64.8;
-    private double targetBearing = 1;
-    private double targetYaw     = -3;
-    int targetRPM = 2525;
-    int targetTPS = (targetRPM * 28) / 60;
-    final double VELOCITY_TOLERANCE = 50.0; // Adjust ticks/sec tolerance as needed
-    final double WINDOW_WASHER_AUTO_POWER = 0.5;
+    private double targetRange   = 0;
+    private double targetBearing = 0;
+    private double targetYaw     = 0;
 
-//    double servoPosition = 0.0;
+    boolean gateManualOverride = false;
+    boolean gateAutoOpenedThisSpin = false;
+    boolean windowWasherManualOverride = false;
+
+    //    double servoPosition = 0.0;
     @Override public void runOpMode()
     {
         double  drive           = 0;        // Desired forward power/speed (-1 to +1)
@@ -150,38 +113,14 @@ public class RobotAutoDriveToAprilTagOmni extends LinearOpMode
 
         boolean pollenShooterRunning = false;
         boolean autoTriggeredThisSpin = false;
+        boolean rightBumperEjectActive = false;
         boolean prevLeftBumper2 = false;
         boolean prevRightBumper2 = false;
-        // Initialize the Apriltag Detection process
-        initAprilTag();
+
         // Initialize the hardware variables. Note that the strings used here as parameters
         // to 'get' must match the names assigned during the robot configuration.
         // step (using the FTC Robot Controller app on the phone).
-        frontLeftDrive = hardwareMap.get(DcMotor.class, "front_left_drive");
-        frontRightDrive = hardwareMap.get(DcMotor.class, "front_right_drive");
-        backLeftDrive = hardwareMap.get(DcMotor.class, "back_left_drive");
-        backRightDrive = hardwareMap.get(DcMotor.class, "back_right_drive");
-
-        // To drive forward, most robots need the motor on one side to be reversed, because the axles point in opposite directions.
-        // When run, this OpMode should start both motors driving forward. So adjust these two lines based on your first test drive.
-        // Note: The settings here assume direct drive on left and right wheels.  Gear Reduction or 90 Deg drives may require direction flips
-        frontLeftDrive.setDirection(DcMotor.Direction.REVERSE);
-        backLeftDrive.setDirection(DcMotor.Direction.REVERSE);
-        frontRightDrive.setDirection(DcMotor.Direction.FORWARD);
-        backRightDrive.setDirection(DcMotor.Direction.FORWARD);
-        nectarShooterSwag = hardwareMap.get(DcMotor.class, "nectar_shooter_swag");
-        pollenShooterSwag = (DcMotorEx) hardwareMap.get(DcMotor.class, "pollen_shooter_swag");
-        intakebob = hardwareMap.get(DcMotor.class, "intakebob");
-        windowWasher = hardwareMap.get(DcMotor.class, "window_washer");
-        pollenGate = hardwareMap.get(Servo.class, "pollen_gate");
-
-        pollenShooterSwag.setDirection(DcMotorEx.Direction.REVERSE);
-
-        pollenGate.setPosition(0.6);
-        PIDFCoefficients pidf = new PIDFCoefficients(1.3, 0, 0, 13.0);
-        pollenShooterSwag.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidf);
-        if (USE_WEBCAM)
-            setManualExposure(6, 250);  // Use low exposure time to reduce motion blur
+        robot.init(hardwareMap, telemetry, this);
 
         // Wait for driver to press start
         telemetry.addData("Camera preview on/off", "3 dots, Camera Stream");
@@ -193,7 +132,7 @@ public class RobotAutoDriveToAprilTagOmni extends LinearOpMode
             targetFound = false;
 
             // Step through the list of detected tags and look for a matching tag
-            List<AprilTagDetection> currentDetections = aprilTag.getDetections();
+            List<AprilTagDetection> currentDetections = robot.getAprilTagDetections();
             for (AprilTagDetection detection : currentDetections) {
 
                 if (detection instanceof AprilTagSingleDetection) {
@@ -235,8 +174,8 @@ public class RobotAutoDriveToAprilTagOmni extends LinearOpMode
                 }
             }
 
-            double n = 0.55;
-            telemetry.addData("Position", pollenGate.getPosition());
+            //double n = 0.55;
+            telemetry.addData("Position", robot.getPollenGatePosition());
             /*
             // Toggle nectar shooter on press
             if (gamepad2.right_bumper && !prevRightBumper2) {
@@ -245,69 +184,116 @@ public class RobotAutoDriveToAprilTagOmni extends LinearOpMode
             prevRightBumper2 = gamepad2.right_bumper;
             */
 
-            // Toggle pollen shooter eject
+            // Reverse eject while right bumper is held; restore shooter state when released
             if (gamepad2.right_bumper) {
-                pollenShooterSwag.setVelocity(-targetTPS);
+                robot.setPollenShooterVelocity(-HardwareClass.TARGET_TPS);
+                rightBumperEjectActive = true;
+            } else if (rightBumperEjectActive) {
+                rightBumperEjectActive = false;
+                robot.setPollenShooterVelocity(pollenShooterRunning ? HardwareClass.TARGET_TPS : 0);
             }
 
             // Toggle pollen shooter velocity on press
             if (gamepad2.left_bumper && !prevLeftBumper2) {
                 if (!pollenShooterRunning) {
-                    pollenShooterSwag.setVelocity(targetTPS);
                     pollenShooterRunning = true;
                     autoTriggeredThisSpin = false;
+                    gateAutoOpenedThisSpin = false;
+                    gateManualOverride = false;
+                    if (!rightBumperEjectActive) {
+                        robot.setPollenShooterVelocity(HardwareClass.TARGET_TPS);
+                    }
                 } else {
-                    pollenShooterSwag.setVelocity(0);
                     pollenShooterRunning = false;
                     autoTriggeredThisSpin = false;
+                    gateAutoOpenedThisSpin = false;
+                    gateManualOverride = false;
+                    if (!rightBumperEjectActive) {
+                        robot.setPollenShooterVelocity(0);
+                    }
                 }
             }
             prevLeftBumper2 = gamepad2.left_bumper;
 
-            // Automatic action once when pollenShooterSwag reaches target velocity
-            double currentVelocity = Math.abs(pollenShooterSwag.getVelocity());
-            if (pollenShooterRunning
-                    && !autoTriggeredThisSpin
-                    && currentVelocity >= (targetTPS - VELOCITY_TOLERANCE)) {
-                pollenGate.setPosition(0.0); // Open gate
-                windowWasher.setPower(WINDOW_WASHER_AUTO_POWER); // Start window washer
+            boolean atTargetSpeed = robot.isPollenShooterAtTargetVelocity();
+
+            // Automatic open once when reaching target velocity
+            if (pollenShooterRunning && !rightBumperEjectActive && !autoTriggeredThisSpin && atTargetSpeed) {
                 autoTriggeredThisSpin = true;
+                gateAutoOpenedThisSpin = true;
+                gateManualOverride = false;
+                robot.setPollenGatePosition(HardwareClass.GATE_OPEN_POSITION); // Open gate
+                windowWasherManualOverride = false;
             }
 
-            // Manual pollenGate controls (override auto state)
+            // Automatic close if velocity drops below threshold after having reached target speed
+            if (pollenShooterRunning && !rightBumperEjectActive && gateAutoOpenedThisSpin && !atTargetSpeed && !gateManualOverride) {
+                robot.setPollenGatePosition(HardwareClass.GATE_CLOSED_POSITION); // Close gate
+                gateAutoOpenedThisSpin = false;
+            }
+
+            // Reset spin tracking when shooter is turned off
+            if (!pollenShooterRunning) {
+                autoTriggeredThisSpin = false;
+                gateAutoOpenedThisSpin = false;
+                gateManualOverride = false;
+            }
+
+            // Manual gate controls take explicit override
             if (gamepad2.a) {
-                pollenGate.setPosition(0.6);
+                gateManualOverride = true;
+                robot.setPollenGatePosition(HardwareClass.GATE_CLOSED_POSITION);
                 telemetry.addData("Position", "Closed (0.6)");
             } else if (gamepad2.y) {
-                pollenGate.setPosition(0.0);
+                gateManualOverride = true;
+                robot.setPollenGatePosition(HardwareClass.GATE_OPEN_POSITION);
                 telemetry.addData("Position", "Open (0.0)");
             }
 
-            // Intake manual control
-            if (gamepad2.dpad_left) {
-                intakebob.setPower(-0.70);
-            } else if (gamepad2.dpad_right) {
-                intakebob.setPower(0.70);
-            } else {
-                intakebob.setPower(0);
-            }
-
-            // Manual windowWasher controls (override auto state when pressed)
-            if (gamepad2.dpad_down) {
-                windowWasher.setPower(-0.5);
+            // Manual or trigger controls take explicit ownership of windowWasher and intakebob
+            double desiredWindowWasherPower;
+            if (gamepad2.right_trigger > 0.1) {
+                windowWasherManualOverride = true;
+                robot.setIntakePower(-0.70);
+                desiredWindowWasherPower = -0.5;
+            } else if (gamepad2.left_trigger > 0.1) {
+                windowWasherManualOverride = true;
+                robot.setIntakePower(0.70);
+                desiredWindowWasherPower = 0.5;
+            } else if (gamepad2.dpad_down) {
+                windowWasherManualOverride = true;
+                if (!gamepad2.dpad_left && !gamepad2.dpad_right) {
+                    robot.setIntakePower(0);
+                }
+                desiredWindowWasherPower = -0.5;
             } else if (gamepad2.dpad_up) {
-                windowWasher.setPower(0.5);
-            } else if (!autoTriggeredThisSpin) {
-                windowWasher.setPower(0);
+                windowWasherManualOverride = true;
+                if (!gamepad2.dpad_left && !gamepad2.dpad_right) {
+                    robot.setIntakePower(0);
+                }
+                desiredWindowWasherPower = 0.5;
+            } else {
+                // Intake manual control when triggers are not held
+                if (gamepad2.dpad_left) {
+                    robot.setIntakePower(-0.70);
+                } else if (gamepad2.dpad_right) {
+                    robot.setIntakePower(0.70);
+                } else {
+                    robot.setIntakePower(0);
+                }
+
+                if (windowWasherManualOverride) {
+                    // Release manual override once D-pad/triggers are released
+                    windowWasherManualOverride = false;
+                    desiredWindowWasherPower = 0.0;
+                } else if (autoTriggeredThisSpin && pollenShooterRunning && !rightBumperEjectActive) {
+                    desiredWindowWasherPower = HardwareClass.WINDOW_WASHER_AUTO_POWER;
+                } else {
+                    desiredWindowWasherPower = 0.0;
+                }
             }
 
-            if (gamepad2.right_trigger_pressed) {
-                intakebob.setPower(-0.7);
-                windowWasher.setPower(-0.5);
-            } else if (gamepad2.left_trigger_pressed) {
-                intakebob.setPower(0.7);
-                windowWasher.setPower(0.5);
-            }
+            robot.setWindowWasherPower(desiredWindowWasherPower);
 
             // Tell the driver what we see, and what to do.
             if (targetFound) {
@@ -324,14 +310,14 @@ public class RobotAutoDriveToAprilTagOmni extends LinearOpMode
             if (gamepad1.left_bumper && targetFound) {
 
                 // Determine heading, range and Yaw (tag image rotation) error so we can use them to control the robot automatically.
-                double  rangeError      = targetRange - DESIRED_DISTANCE;
+                double  rangeError      = targetRange - HardwareClass.DESIRED_DISTANCE;
                 double  headingError    = targetBearing;
                 double  yawError        = targetYaw;
 
                 // Use the speed and turn "gains" to calculate how we want the robot to move.
-                drive  = Range.clip(rangeError * SPEED_GAIN, -MAX_AUTO_SPEED, MAX_AUTO_SPEED);
-                turn   = Range.clip(headingError * TURN_GAIN, -MAX_AUTO_TURN, MAX_AUTO_TURN);
-                strafe = Range.clip(-yawError * STRAFE_GAIN, -MAX_AUTO_STRAFE, MAX_AUTO_STRAFE);
+                drive  = Range.clip(rangeError * HardwareClass.SPEED_GAIN, -HardwareClass.MAX_AUTO_SPEED, HardwareClass.MAX_AUTO_SPEED);
+                turn   = Range.clip(headingError * HardwareClass.TURN_GAIN, -HardwareClass.MAX_AUTO_TURN, HardwareClass.MAX_AUTO_TURN);
+                strafe = Range.clip(-yawError * HardwareClass.STRAFE_GAIN, -HardwareClass.MAX_AUTO_STRAFE, HardwareClass.MAX_AUTO_STRAFE);
 
                 telemetry.addData("Auto", "Drive %5.2f, Strafe %5.2f, Turn %5.2f ", drive, strafe, turn);
             } else {
@@ -344,108 +330,8 @@ public class RobotAutoDriveToAprilTagOmni extends LinearOpMode
             telemetry.update();
 
             // Apply desired axes motions to the drivetrain.
-            moveRobot(drive, strafe, turn);
+            robot.moveRobot(drive, strafe, turn);
             sleep(10);
-        }
-    }
-
-    /**
-     * Move robot according to desired axes motions
-     * Positive X is forward
-     * Positive Y is strafe left
-     * Positive Yaw is counter-clockwise
-     */
-    public void moveRobot(double x, double y, double yaw) {
-        // Calculate wheel powers.
-        double frontLeftPower    =  x - y - yaw;
-        double frontRightPower   =  x + y + yaw;
-        double backLeftPower     =  x + y - yaw;
-        double backRightPower    =  x - y + yaw;
-
-        // Normalize wheel powers to be less than 1.0
-        double max = Math.max(Math.abs(frontLeftPower), Math.abs(frontRightPower));
-        max = Math.max(max, Math.abs(backLeftPower));
-        max = Math.max(max, Math.abs(backRightPower));
-
-        if (max > 1.0) {
-            frontLeftPower /= max;
-            frontRightPower /= max;
-            backLeftPower /= max;
-            backRightPower /= max;
-        }
-
-        // Send powers to the wheels.
-        frontLeftDrive.setPower(frontLeftPower);
-        frontRightDrive.setPower(frontRightPower);
-        backLeftDrive.setPower(backLeftPower);
-        backRightDrive.setPower(backRightPower);
-    }
-
-    /**
-     * Initialize the AprilTag processor.
-     */
-    private void initAprilTag() {
-        // Create the AprilTag processor by using a builder.
-        aprilTag = new AprilTagProcessor.Builder().build();
-
-        // Adjust Image Decimation to trade-off detection-range for detection-rate.
-        // e.g. Some typical detection data using a Logitech C920 WebCam
-        // Decimation = 1 ..  Detect 2" Tag from 10 feet away at 10 Frames per second
-        // Decimation = 2 ..  Detect 2" Tag from 6  feet away at 22 Frames per second
-        // Decimation = 3 ..  Detect 2" Tag from 4  feet away at 30 Frames Per Second
-        // Decimation = 3 ..  Detect 5" Tag from 10 feet away at 30 Frames Per Second
-        // Note: Decimation can be changed on-the-fly to adapt during a match.
-        aprilTag.setDecimation(3);
-
-        // Create the vision portal by using a builder.
-        if (USE_WEBCAM) {
-            visionPortal = new VisionPortal.Builder()
-                    .setCamera(hardwareMap.get(WebcamName.class, "Webcam 1"))
-                    .addProcessor(aprilTag)
-                    .build();
-        } else {
-            visionPortal = new VisionPortal.Builder()
-                    .setCamera(BuiltinCameraDirection.BACK)
-                    .addProcessor(aprilTag)
-                    .build();
-        }
-    }
-
-    /*
-     Manually set the camera gain and exposure.
-     This can only be called AFTER calling initAprilTag(), and only works for Webcams;
-    */
-    private void    setManualExposure(int exposureMS, int gain) {
-        // Wait for the camera to be open, then use the controls
-
-        if (visionPortal == null) {
-            return;
-        }
-
-        // Make sure camera is streaming before we try to set the exposure controls
-        if (visionPortal.getCameraState() != VisionPortal.CameraState.STREAMING) {
-            telemetry.addData("Camera", "Waiting");
-            telemetry.update();
-            while (!isStopRequested() && (visionPortal.getCameraState() != VisionPortal.CameraState.STREAMING)) {
-                sleep(20);
-            }
-            telemetry.addData("Camera", "Ready");
-            telemetry.update();
-        }
-
-        // Set camera controls unless we are stopping.
-        if (!isStopRequested())
-        {
-            ExposureControl exposureControl = visionPortal.getCameraControl(ExposureControl.class);
-            if (exposureControl.getMode() != ExposureControl.Mode.Manual) {
-                exposureControl.setMode(ExposureControl.Mode.Manual);
-                sleep(50);
-            }
-            exposureControl.setExposure((long) exposureMS, TimeUnit.MILLISECONDS);
-            sleep(20);
-            GainControl gainControl = visionPortal.getCameraControl(GainControl.class);
-            gainControl.setGain(gain);
-            sleep(20);
         }
     }
 }
