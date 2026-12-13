@@ -29,6 +29,8 @@
 
 package org.firstinspires.ftc.teamcode;
 
+import com.acmerobotics.dashboard.config.Config;
+import com.acmerobotics.dashboard.telemetry.*;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
@@ -55,32 +57,33 @@ import java.util.concurrent.TimeUnit;
  * Abstracts motor, servo, and AprilTag camera objects as private fields so OpModes
  * interact through helper methods and shared constants.
  */
+@Config
 public class HardwareClass {
     // Adjust these numbers to suit your robot.
 
     //  Set the GAIN constants to control the relationship between the measured position error, and how much power is
     //  applied to the drive motors to correct the error.
     //  Drive = Error * Gain    Make these values smaller for smoother control, or larger for a more aggressive response.
-    public static final double SPEED_GAIN = 0.02;   //  Forward Speed Control "Gain". e.g. Ramp up to 50% power at a 25-inch error.   (0.50 / 25.0)
-    public static final double DESIRED_DISTANCE = 64.8; //  this is how close the camera should get to the target (inches)
-    public static final double STRAFE_GAIN = 0.015;   //  Strafe Speed Control "Gain".  e.g. Ramp up to 37% power at a 25 degree Yaw error.   (0.375 / 25.0)
-    public static final double TURN_GAIN = 0.01;   //  Turn Control "Gain".  e.g. Ramp up to 25% power at a 25 degree error. (0.25 / 25.0)
+    public static double SPEED_GAIN = 0.02;   //  Forward Speed Control "Gain". e.g. Ramp up to 50% power at a 25-inch error.   (0.50 / 25.0)
+    public static double DESIRED_DISTANCE = 64.8; //  this is how close the camera should get to the target (inches)
+    public static double STRAFE_GAIN = 0.015;   //  Strafe Speed Control "Gain".  e.g. Ramp up to 37% power at a 25 degree Yaw error.   (0.375 / 25.0)
+    public static double TURN_GAIN = 0.01;   //  Turn Control "Gain".  e.g. Ramp up to 25% power at a 25 degree error. (0.25 / 25.0)
 
-    public static final double MAX_AUTO_SPEED = 0.5;    //  Clip the approach speed to this max value (adjust for your robot)
-    public static final double MAX_AUTO_STRAFE = 0.5;    //  Clip the strafing speed to this max value (adjust for your robot)
-    public static final double MAX_AUTO_TURN = 0.3;    //  Clip the turn speed to this max value (adjust for your robot)
+    public static double MAX_AUTO_SPEED = 0.5;    //  Clip the approach speed to this max value (adjust for your robot)
+    public static double MAX_AUTO_STRAFE = 0.5;    //  Clip the strafing speed to this max value (adjust for your robot)
+    public static double MAX_AUTO_TURN = 0.3;    //  Clip the turn speed to this max value (adjust for your robot)
 
-    public static final int TARGET_RPM = 2525;  // Adjust launcher speed.
-    public static final int TARGET_TPS = (TARGET_RPM * 28) / 60;
-    public static final double VELOCITY_TOLERANCE = 50.0; // Adjust ticks/sec tolerance as needed
-    public static final double WINDOW_WASHER_AUTO_POWER = 0.5;
-    public static final double GATE_OPEN_POSITION = 0.0;
-    public static final double GATE_CLOSED_POSITION = 0.6;
+    public static int TARGET_RPM = 2300;  // Adjust launcher speed.
+    public static int TARGET_TPS = (TARGET_RPM * 28) / 60;
+    public static double VELOCITY_TOLERANCE = 50.0; // Adjust ticks/sec tolerance as needed
+    public static double WINDOW_WASHER_AUTO_POWER = 0.5;
+    public static double GATE_OPEN_POSITION = 0.0;
+    public static double GATE_CLOSED_POSITION = 0.6;
 
-    public static final boolean USE_WEBCAM = true;  // Set true to use a webcam, or false for a phone camera
-    public static final int CAMERA_EXPOSURE_MS = 6;
-    public static final int CAMERA_GAIN = 250;
-    public static final int APRILTAG_DECIMATION = 3;
+    public static boolean USE_WEBCAM = true;  // Set true to use a webcam, or false for a phone camera
+    public static int CAMERA_EXPOSURE_MS = 6;
+    public static int CAMERA_GAIN = 250;
+    public static int APRILTAG_DECIMATION = 3;
 
     private DcMotor frontLeftDrive = null;  //  Used to control the left front drive wheel
     private DcMotor frontRightDrive = null; //  Used to control the right front drive wheel
@@ -123,6 +126,7 @@ public class HardwareClass {
         pollenGate = hardwareMap.get(Servo.class, "pollen_gate");
 
         pollenShooterSwag.setDirection(DcMotorEx.Direction.REVERSE);
+        pollenShooterSwag.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
         pollenGate.setPosition(GATE_CLOSED_POSITION); // Closed
         PIDFCoefficients pidf = new PIDFCoefficients(1.3, 0, 0, 13.0);

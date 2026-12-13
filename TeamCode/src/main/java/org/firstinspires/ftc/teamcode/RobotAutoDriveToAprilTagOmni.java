@@ -116,6 +116,8 @@ public class RobotAutoDriveToAprilTagOmni extends LinearOpMode
         boolean rightBumperEjectActive = false;
         boolean prevLeftBumper2 = false;
         boolean prevRightBumper2 = false;
+        boolean launcherOn = false;
+        boolean pressedLastIteration = false;
 
         // Initialize the hardware variables. Note that the strings used here as parameters
         // to 'get' must match the names assigned during the robot configuration.
@@ -130,7 +132,7 @@ public class RobotAutoDriveToAprilTagOmni extends LinearOpMode
 
         while (opModeIsActive()) {
             targetFound = false;
-
+            robot.setPollenShooterVelocity(HardwareClass.TARGET_TPS);
             // Step through the list of detected tags and look for a matching tag
             List<AprilTagDetection> currentDetections = robot.getAprilTagDetections();
             for (AprilTagDetection detection : currentDetections) {
@@ -143,11 +145,11 @@ public class RobotAutoDriveToAprilTagOmni extends LinearOpMode
                         //  Check to see if we want to track towards this tag.
                         if ((DESIRED_TAG_ID < 0) || (singleDetection.id == DESIRED_TAG_ID)) {
                             // Yes, we want to use this tag.
-                            targetName    = singleDetection.metadata.name;
-                            targetID      = singleDetection.id;
-                            targetRange   = singleDetection.ftcPose.range;
+                            targetName = singleDetection.metadata.name;
+                            targetID = singleDetection.id;
+                            targetRange = singleDetection.ftcPose.range;
                             targetBearing = singleDetection.ftcPose.bearing;
-                            targetYaw     = singleDetection.ftcPose.yaw;
+                            targetYaw = singleDetection.ftcPose.yaw;
                             targetFound = true;
                             break;  // don't look any further.
                         } else {
@@ -161,13 +163,13 @@ public class RobotAutoDriveToAprilTagOmni extends LinearOpMode
                 } else {
                     AprilTagClusterDetection clusterDet = (AprilTagClusterDetection) detection;
 
-                    if (DESIRED_CLUSTER_NAME == null || clusterDet.metadata.shortName.equals(DESIRED_CLUSTER_NAME) ) {
+                    if (DESIRED_CLUSTER_NAME == null || clusterDet.metadata.shortName.equals(DESIRED_CLUSTER_NAME)) {
                         // Yes, we want to use this tag.
-                        targetName    = clusterDet.metadata.shortName;
-                        targetID      = -1;
-                        targetRange   = clusterDet.ftcPose.range;
+                        targetName = clusterDet.metadata.shortName;
+                        targetID = -1;
+                        targetRange = clusterDet.ftcPose.range;
                         targetBearing = clusterDet.ftcPose.bearing;
-                        targetYaw     = clusterDet.ftcPose.yaw;
+                        targetYaw = clusterDet.ftcPose.yaw;
                         targetFound = true;
                         break;  // don't look any further.
                     }
@@ -176,7 +178,7 @@ public class RobotAutoDriveToAprilTagOmni extends LinearOpMode
 
             //double n = 0.55;
             telemetry.addData("Position", robot.getPollenGatePosition());
-            /*
+/*
             // Toggle nectar shooter on press
             if (gamepad2.right_bumper && !prevRightBumper2) {
                 nectarShooterSwag.setPower(nectarShooterSwag.getPower() == 0 ? n : 0);
@@ -192,8 +194,8 @@ public class RobotAutoDriveToAprilTagOmni extends LinearOpMode
                 rightBumperEjectActive = false;
                 robot.setPollenShooterVelocity(pollenShooterRunning ? HardwareClass.TARGET_TPS : 0);
             }
-
-            // Toggle pollen shooter velocity on press
+/*
+            //Toggle pollen shooter velocity on press
             if (gamepad2.left_bumper && !prevLeftBumper2) {
                 if (!pollenShooterRunning) {
                     pollenShooterRunning = true;
@@ -214,6 +216,15 @@ public class RobotAutoDriveToAprilTagOmni extends LinearOpMode
                 }
             }
             prevLeftBumper2 = gamepad2.left_bumper;
+*/
+            /*
+            boolean pressed = gamepad2.left_bumper;
+            if (pressed && !pressedLastIteration) {
+                launcherOn = !launcherOn;
+                robot.setPollenShooterVelocity(launcherOn ? HardwareClass.TARGET_TPS : 0);
+            }
+            pressedLastIteration = pressed;
+*/
 
             boolean atTargetSpeed = robot.isPollenShooterAtTargetVelocity();
 
