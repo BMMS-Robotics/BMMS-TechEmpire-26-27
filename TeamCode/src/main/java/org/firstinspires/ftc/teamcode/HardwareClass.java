@@ -30,6 +30,7 @@
 package org.firstinspires.ftc.teamcode;
 
 import com.acmerobotics.dashboard.config.Config;
+import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.telemetry.*;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -204,6 +205,8 @@ public class HardwareClass {
         pollenShooterSwag.setVelocity(0);
         intakebob.setPower(0);
         windowWasher.setPower(0);
+        FtcDashboard.getInstance().stopCameraStream();
+        visionPortal.close();
     }
 
     public List<AprilTagDetection> getAprilTagDetections() {
@@ -238,6 +241,7 @@ public class HardwareClass {
                     .addProcessor(aprilTag)
                     .build();
         }
+        FtcDashboard.getInstance().startCameraStream(visionPortal, 0);
     }
 
     /*
