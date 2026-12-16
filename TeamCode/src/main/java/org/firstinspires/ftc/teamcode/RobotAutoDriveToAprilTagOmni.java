@@ -134,7 +134,7 @@ public class RobotAutoDriveToAprilTagOmni extends LinearOpMode
 
         while (opModeIsActive()) {
             targetFound = false;
-            //robot.setPollenShooterVelocity(HardwareClass.TARGET_TPS);
+            robot.setPollenShooterVelocity(HardwareClass.TARGET_TPS);
             // Step through the list of detected tags and look for a matching tag
             List<AprilTagDetection> currentDetections = robot.getAprilTagDetections();
             for (AprilTagDetection detection : currentDetections) {
@@ -185,8 +185,8 @@ public class RobotAutoDriveToAprilTagOmni extends LinearOpMode
             double[] wheelVel = robot.getDriveWheelVelocitiesTps();
             telemetry.addData("Enc Pos (FL, FR, BL, BR)", "%d, %d, %d, %d",
                     encPos[0], encPos[1], encPos[2], encPos[3]);
-            telemetry.addData("Wheel Speed TPS (FL, FR, BL, BR)", "%.1f, %.1f, %.1f, %.1f, %.1f",
-                    wheelVel[0], wheelVel[1], wheelVel[2], wheelVel[3], wheelVel[4]);
+            telemetry.addData("Wheel Speed TPS (FL, FR, BL, BR)", "%.1f, %.1f, %.1f, %.1f",
+                    wheelVel[0], wheelVel[1], wheelVel[2], wheelVel[3]);
             telemetry.addData("Shooter Velocity (TPS)", "%.1f",
                     robot.getPollenShooterVelocity());
             telemetry.addData("Pollen Gate Position",robot.getPollenGatePosition());
@@ -230,14 +230,14 @@ public class RobotAutoDriveToAprilTagOmni extends LinearOpMode
             }
             prevLeftBumper2 = gamepad2.left_bumper;
 */
-
+/*
             boolean pressed = gamepad2.left_bumper;
             if (pressed && !pressedLastIteration) {
                 launcherOn = !launcherOn;
                 robot.setPollenShooterVelocity(launcherOn ? HardwareClass.TARGET_TPS : 0);
             }
             pressedLastIteration = pressed;
-
+*/
 
             boolean atTargetSpeed = robot.isPollenShooterAtTargetVelocity();
 

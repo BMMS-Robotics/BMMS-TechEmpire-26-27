@@ -78,8 +78,8 @@ public class HardwareClass {
     public static int TARGET_TPS = (TARGET_RPM * 28) / 60;
     public static double VELOCITY_TOLERANCE = 50.0; // Adjust ticks/sec tolerance as needed
     public static double WINDOW_WASHER_AUTO_POWER = 0.5;
-    public static double GATE_OPEN_POSITION = 0.0;
-    public static double GATE_CLOSED_POSITION = 0.6;
+    public static double GATE_OPEN_POSITION = 0.6;
+    public static double GATE_CLOSED_POSITION = 0.0;
 
     public static boolean USE_WEBCAM = true;  // Set true to use a webcam, or false for a phone camera
     public static int CAMERA_EXPOSURE_MS = 6;
@@ -185,13 +185,12 @@ public class HardwareClass {
                 frontLeftDrive.getVelocity(),
                 frontRightDrive.getVelocity(),
                 backLeftDrive.getVelocity(),
-                backRightDrive.getVelocity(),
-                pollenShooterSwag.getVelocity()
+                backRightDrive.getVelocity()
         };
     }
 
     public double getPollenShooterRpm() {
-        return (pollenShooterSwag.getCurrentPosition());
+        return Math.abs((pollenShooterSwag.getVelocity() * 60) / 28);
     }
 
     public void setPollenShooterVelocity(double ticksPerSecond) {
