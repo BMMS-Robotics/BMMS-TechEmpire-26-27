@@ -86,10 +86,10 @@ public class HardwareClass {
     public static int CAMERA_GAIN = 250;
     public static int APRILTAG_DECIMATION = 3;
 
-    private DcMotor frontLeftDrive = null;  //  Used to control the left front drive wheel
-    private DcMotor frontRightDrive = null; //  Used to control the right front drive wheel
-    private DcMotor backLeftDrive = null;   //  Used to control the left back drive wheel
-    private DcMotor backRightDrive = null;  //  Used to control the right back drive wheel
+    private DcMotorEx frontLeftDrive = null;  //  Used to control the left front drive wheel
+    private DcMotorEx frontRightDrive = null; //  Used to control the right front drive wheel
+    private DcMotorEx backLeftDrive = null;   //  Used to control the left back drive wheel
+    private DcMotorEx backRightDrive = null;  //  Used to control the right back drive wheel
 
     // private DcMotor nectarShooterSwag;
     private DcMotorEx pollenShooterSwag;
@@ -107,10 +107,10 @@ public class HardwareClass {
         // Initialize the hardware variables. Note that the strings used here as parameters
         // to 'get' must match the names assigned during the robot configuration.
         // step (using the FTC Robot Controller app on the phone).
-        frontLeftDrive = hardwareMap.get(DcMotor.class, "front_left_drive");
-        frontRightDrive = hardwareMap.get(DcMotor.class, "front_right_drive");
-        backLeftDrive = hardwareMap.get(DcMotor.class, "back_left_drive");
-        backRightDrive = hardwareMap.get(DcMotor.class, "back_right_drive");
+        frontLeftDrive = (DcMotorEx) hardwareMap.get(DcMotor.class, "front_left_drive");
+        frontRightDrive = (DcMotorEx) hardwareMap.get(DcMotor.class, "front_right_drive");
+        backLeftDrive = (DcMotorEx) hardwareMap.get(DcMotor.class, "back_left_drive");
+        backRightDrive = (DcMotorEx) hardwareMap.get(DcMotor.class, "back_right_drive");
 
         // To drive forward, most robots need the motor on one side to be reversed, because the axles point in opposite directions.
         // When run, this OpMode should start both motors driving forward. So adjust these two lines based on your first test drive.
@@ -130,7 +130,7 @@ public class HardwareClass {
         pollenShooterSwag.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
         pollenGate.setPosition(GATE_CLOSED_POSITION); // Closed
-        PIDFCoefficients pidf = new PIDFCoefficients(1.3, 0, 0, 13.0);
+        PIDFCoefficients pidf = new PIDFCoefficients(2.0, 0.2, 0, 13.0);
         pollenShooterSwag.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidf);
         pollenShooterSwag.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
@@ -171,8 +171,35 @@ public class HardwareClass {
         backRightDrive.setPower(backRightPower);
     }
 
+    public int[] getDriveEncoderPositions() {
+        return new int[]{
+                frontLeftDrive.getCurrentPosition(),
+                frontRightDrive.getCurrentPosition(),
+                backLeftDrive.getCurrentPosition(),
+                backRightDrive.getCurrentPosition()
+        };
+    }
+
+    public double[] getDriveWheelVelocitiesTps() {
+        return new double[]{
+                frontLeftDrive.getVelocity(),
+                frontRightDrive.getVelocity(),
+                backLeftDrive.getVelocity(),
+                backRightDrive.getVelocity(),
+                pollenShooterSwag.getVelocity()
+        };
+    }
+
+    public double getPollenShooterRpm() {
+        return (pollenShooterSwag.getCurrentPosition());
+    }
+
     public void setPollenShooterVelocity(double ticksPerSecond) {
         pollenShooterSwag.setVelocity(ticksPerSecond);
+    }
+
+    public double getPollenShooterVelocity() {
+        return pollenShooterSwag.getVelocity();
     }
 
     public double getPollenShooterAbsVelocity() {
